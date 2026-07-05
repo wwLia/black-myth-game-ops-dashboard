@@ -17,6 +17,7 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 
 - V1 在线地址：`[V1_DEMO_URL](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/)`
 - V2 在线地址：[https://black-myth-game-ops-dashboard-5myh.vercel.app/](https://black-myth-game-ops-dashboard-5myh.vercel.app/)
+- V3 当前主线：`main` · Command Hub
 
 ## Demo Versions
 
@@ -33,24 +34,45 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 
 定位：在 V1 数据分析能力基础上，引入数据边界、管理层摘要、玩家价值四象限、跨团队问题闭环和发行行动建议，使分析结果进一步转化为可执行的产品、社区与发行决策。
 
-- Branch：`main`
-- Tag：`v2.0-decision-support`
+- Branch：`v2-decision-support`
+- Tag：`v2-before-command-center`
 - 在线体验地址：[https://black-myth-game-ops-dashboard-5myh.vercel.app/](https://black-myth-game-ops-dashboard-5myh.vercel.app/)
 - 核心模块：数据可信度说明、核心指标、管理层摘要、问题定位、玩家价值决策四象限、跨团队反馈池、发行行动建议、方法与局限性说明。
 
+### V3 · Command Hub
+
+定位：将 V2 的发行决策支持升级为游戏公司内部行动中台原型。V3 通过中心总控首页、项目切换、角色视角、关键 KPI、外部信号、时间线、问题工单、团队责任、Brief 生成和复盘输出，形成从数据洞察到跨团队行动的闭环。
+
+- Branch：`main`
+- Suggested Tag：`v3-command-hub`
+- 核心模块：Command Core、项目 Hero Visual、项目切换、角色视角、关键 KPI、External Signal Radar、Project Timeline、Issue Center、Owner View、Brief Generator、Review Output、Data Catalog。
+- 数据边界：已上线项目可展示真实 Steam 评论样本；预发行项目只能展示 Mock、未来接入和外部信号示意，不生成虚构评论 KPI 或玩家工单。
+- 工作流路由：`/workflow/overview`、`/workflow/issues`、`/workflow/owners`、`/workflow/signals`、`/workflow/publishing`、`/workflow/review`、`/workflow/data`。
+
 ## Version Evolution
 
-V1 重点解决“如何整理和理解玩家反馈”；V2 重点解决“如何将分析结论转化为团队行动”。
+V1 重点解决“如何整理和理解玩家反馈”；V2 重点解决“如何将分析结论转化为团队行动”；V3 将发行决策支持升级为游戏公司内部行动中台原型，通过中心总控首页、项目切换、角色视角、关键 KPI、外部信号、时间线、问题工单、团队责任、Brief 生成和复盘输出，形成从数据洞察到跨团队行动的闭环。
 
-| 维度 | V1：玩家反馈分析 | V2：决策支持 |
-| --- | --- | --- |
-| 产品目标 | 结构化理解玩家评论 | 将分析结果转化为业务动作 |
-| 数据表达 | KPI、分布与评论明细 | 数据来源、边界、置信度与结论摘要 |
-| 玩家分析 | 游戏时长与情绪关系 | 玩家价值决策四象限 |
-| 负面反馈 | 高优先级评论展示 | 风险、证据、责任团队、动作与状态 |
-| 内容价值 | 识别正负面主题 | 识别社区、KOL、UGC 与媒体内容机会 |
-| 决策输出 | 数据观察结果 | 事实、判断、动作 |
-| 数据治理 | 基础方法说明 | 真实样本、分析推导、Mock 与未来接入分层 |
+V3 核心升级：
+
+- 多项目切换：支持《黑神话：悟空》和《黑神话：钟馗》两种生命周期示意。
+- 角色工作台：角色切换会影响 Issue、Brief、Owner、External Signal、Timeline 等模块的排序、过滤或高亮。
+- 外部信号雷达：以 Mock / Public Reference / Future Integration 标注外部扫描信号，可示意生成 Brief、加入 Timeline 或关联 Mock Issue。
+- Command Hub：首页只展示总览、关键 KPI、角色重点和工作流入口。
+- Workflow Pages：完整 Issue、Owner、Signal、Publishing、Review、Data 模块迁移到二级路由。
+- KPI drill-down：首页指标链接会带上 project、role、focus 参数进入对应工作流。
+- Project Timeline：在 `/workflow/review` 使用产品曲线 + 时间节点 + 来源审计结构，不再使用小卡片列表。
+- Radial Command Hub：首页已从线性长页改为中心发散式总控布局，中心展示项目 Hero Visual，四周直接展示关键 KPI、图表、新闻、时间线和洞察，并从具体信息块 drill-down 到不同工作流。
+
+| 维度 | V1：玩家反馈分析 | V2：决策支持 | V3：Command Hub |
+| --- | --- | --- | --- |
+| 产品目标 | 结构化理解玩家评论 | 将分析结果转化为业务动作 | 建立中心总控、工作流分层和跨团队行动闭环 |
+| 数据表达 | KPI、分布与评论明细 | 数据来源、边界、置信度与结论摘要 | Command Core、工单、责任团队、状态、Brief 和数据资产 |
+| 玩家分析 | 游戏时长与情绪关系 | 玩家价值决策四象限 | 四象限作为 Issue 和 Brief 的策略分流证据 |
+| 负面反馈 | 高优先级评论展示 | 风险、证据、责任团队、动作与状态 | 结构化 Issue、详情同步、状态筛选和语义标签 |
+| 内容价值 | 识别正负面主题 | 识别社区、KOL、UGC 与媒体内容机会 | Brief Generator 输出 FAQ、攻略、KOL、媒体和 UGC 草案 |
+| 决策输出 | 数据观察结果 | 事实、判断、动作 | 工单、负责人、状态、时间线和复盘沉淀 |
+| 数据治理 | 基础方法说明 | 真实样本、分析推导、Mock 与未来接入分层 | 数据资产、标签语义色、质量提示和未来接入边界 |
 
 ## Core Features
 

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ClientECharts } from "@/components/ClientECharts";
+import { useOpsChartTheme } from "@/components/useOpsChartTheme";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
 import type { NewsItem, NewsSentiment, RadarMetric } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ const sentimentLabel: Record<NewsSentiment, string> = {
 };
 
 export function NewsRadar({ metrics, news }: NewsRadarProps) {
+  const chartTheme = useOpsChartTheme();
   const [activeKeyword, setActiveKeyword] = useState<string | null>(null);
   const [expandedNewsId, setExpandedNewsId] = useState<string | null>(news[0]?.id ?? null);
   const filteredNews = useMemo(
@@ -32,19 +34,20 @@ export function NewsRadar({ metrics, news }: NewsRadarProps) {
   );
 
   const option = {
+    backgroundColor: chartTheme.chartBg,
     tooltip: {
-      backgroundColor: "rgba(2,6,23,0.96)",
-      borderColor: "rgba(168,85,247,0.36)",
-      textStyle: { color: "#e2e8f0" },
+      backgroundColor: chartTheme.tooltipBg,
+      borderColor: chartTheme.tooltipBorder,
+      textStyle: { color: chartTheme.text },
     },
-    legend: { bottom: 0, textStyle: { color: "#cbd5e1" } },
+    legend: { bottom: 0, textStyle: { color: chartTheme.textSecondary } },
     radar: {
       radius: "64%",
       indicator: metrics.map((item) => ({ name: item.metric, max: 100 })),
-      axisName: { color: "#cbd5e1" },
-      splitLine: { lineStyle: { color: "rgba(148,163,184,0.2)" } },
-      axisLine: { lineStyle: { color: "rgba(148,163,184,0.24)" } },
-      splitArea: { areaStyle: { color: ["rgba(15,23,42,0.55)", "rgba(8,47,73,0.28)"] } },
+      axisName: { color: chartTheme.textSecondary },
+      splitLine: { lineStyle: { color: chartTheme.grid } },
+      axisLine: { lineStyle: { color: chartTheme.axis } },
+      splitArea: { areaStyle: { color: [chartTheme.chartBandA, chartTheme.chartBandB] } },
     },
     series: [
       {
@@ -53,14 +56,14 @@ export function NewsRadar({ metrics, news }: NewsRadarProps) {
           {
             value: metrics.map((item) => item.score),
             name: "黑神话相关热度",
-            areaStyle: { color: "rgba(34,211,238,0.18)" },
-            lineStyle: { color: "#22d3ee" },
+            areaStyle: { color: chartTheme.infoMuted },
+            lineStyle: { color: chartTheme.info },
           },
           {
             value: metrics.map((item) => item.benchmark),
             name: "行业基准",
-            areaStyle: { color: "rgba(251,191,36,0.1)" },
-            lineStyle: { color: "#fbbf24" },
+            areaStyle: { color: chartTheme.warningMuted },
+            lineStyle: { color: chartTheme.warning },
           },
         ],
       },

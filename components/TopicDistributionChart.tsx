@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ClientECharts } from "@/components/ClientECharts";
+import { useOpsChartTheme } from "@/components/useOpsChartTheme";
 import type { EChartsType } from "echarts";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
 import type { TopicDistributionPoint } from "@/types/dashboard";
@@ -16,6 +17,7 @@ const attentionThreshold = 70;
 type RendererClickEvent = { offsetX?: number; offsetY?: number; zrX?: number; zrY?: number };
 
 export function TopicDistributionChart({ data, activeTopic, onTopicClick }: TopicDistributionChartProps) {
+  const chartTheme = useOpsChartTheme();
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const handleContainerClick = (event: MouseEvent | PointerEvent | React.MouseEvent<HTMLDivElement>) => {
     const box = chartContainerRef.current?.getBoundingClientRect();
@@ -83,13 +85,14 @@ export function TopicDistributionChart({ data, activeTopic, onTopicClick }: Topi
   }
 
   const option = {
-    color: ["#22d3ee", "#34d399"],
+    backgroundColor: chartTheme.chartBg,
+    color: [chartTheme.info, chartTheme.positive],
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
-      backgroundColor: "rgba(2,6,23,0.96)",
-      borderColor: "rgba(103,232,249,0.28)",
-      textStyle: { color: "#e2e8f0" },
+      backgroundColor: chartTheme.tooltipBg,
+      borderColor: chartTheme.tooltipBorder,
+      textStyle: { color: chartTheme.text },
       formatter: (params: Array<{ name: string }>) => {
         const topic = safeData.find((item) => item.topic === params[0]?.name);
 
@@ -99,41 +102,41 @@ export function TopicDistributionChart({ data, activeTopic, onTopicClick }: Topi
 
         const attentionNote =
           topic.reviewCount > 0 && topic.recommendRate < attentionThreshold
-            ? "<br/><span style=\"color:#fb7185\">需关注</span>"
+            ? `<br/><span style="color:${chartTheme.negative}">需关注</span>`
             : "";
 
         return [
           `<strong>${topic.topic}</strong>`,
           `评论数：${topic.reviewCount.toLocaleString("zh-CN")}`,
           `推荐数：${topic.recommendedReviews.toLocaleString("zh-CN")}`,
-          `不推荐数：<span style="color:#fda4af">${topic.notRecommendedReviews.toLocaleString("zh-CN")}</span>`,
+          `不推荐数：<span style="color:${chartTheme.negative}">${topic.notRecommendedReviews.toLocaleString("zh-CN")}</span>`,
           `推荐率：${topic.recommendRate.toFixed(1)}%${attentionNote}`,
         ].join("<br/>");
       },
     },
-    legend: { top: 0, textStyle: { color: "#cbd5e1" } },
+    legend: { top: 0, textStyle: { color: chartTheme.textSecondary } },
     grid: { left: 52, right: 48, top: 48, bottom: 72 },
     xAxis: {
       type: "category",
       data: safeData.map((item) => item.topic),
-      axisLabel: { color: "#94a3b8", interval: 0, rotate: 22 },
-      axisLine: { lineStyle: { color: "#334155" } },
+      axisLabel: { color: chartTheme.textMuted, interval: 0, rotate: 22 },
+      axisLine: { lineStyle: { color: chartTheme.axis } },
     },
     yAxis: [
       {
         type: "value",
         name: "评论数",
-        nameTextStyle: { color: "#94a3b8" },
-        axisLabel: { color: "#94a3b8" },
-        splitLine: { lineStyle: { color: "rgba(148,163,184,0.16)" } },
+        nameTextStyle: { color: chartTheme.textMuted },
+        axisLabel: { color: chartTheme.textMuted },
+        splitLine: { lineStyle: { color: chartTheme.grid } },
       },
       {
         type: "value",
         name: "推荐率",
         min: 0,
         max: 100,
-        nameTextStyle: { color: "#94a3b8" },
-        axisLabel: { color: "#94a3b8", formatter: "{value}%" },
+        nameTextStyle: { color: chartTheme.textMuted },
+        axisLabel: { color: chartTheme.textMuted, formatter: "{value}%" },
         splitLine: { show: false },
       },
     ],
@@ -147,9 +150,9 @@ export function TopicDistributionChart({ data, activeTopic, onTopicClick }: Topi
           itemStyle: {
             color:
               activeTopic === item.topic
-                ? "#67e8f9"
+                ? chartTheme.info
                 : item.reviewCount > 0 && item.recommendRate < attentionThreshold
-                  ? "rgba(244,63,94,0.78)"
+                  ? chartTheme.negative
                   : {
                       type: "linear",
                       x: 0,
@@ -157,11 +160,11 @@ export function TopicDistributionChart({ data, activeTopic, onTopicClick }: Topi
                       x2: 0,
                       y2: 1,
                       colorStops: [
-                        { offset: 0, color: "#22d3ee" },
-                        { offset: 1, color: "rgba(14,165,233,0.32)" },
+                        { offset: 0, color: chartTheme.info },
+                        { offset: 1, color: chartTheme.infoMuted },
                       ],
                     },
-            borderColor: activeTopic === item.topic ? "#cffafe" : "rgba(125,211,252,0.22)",
+            borderColor: activeTopic === item.topic ? chartTheme.text : chartTheme.axis,
             borderWidth: activeTopic === item.topic ? 2 : 1,
             borderRadius: [6, 6, 0, 0],
           },
@@ -169,7 +172,7 @@ export function TopicDistributionChart({ data, activeTopic, onTopicClick }: Topi
         label: {
           show: true,
           position: "top",
-          color: "#e2e8f0",
+          color: chartTheme.text,
           formatter: (params: { dataIndex: number }) => safeData[params.dataIndex].reviewCount.toLocaleString("zh-CN"),
         },
       },
@@ -180,19 +183,19 @@ export function TopicDistributionChart({ data, activeTopic, onTopicClick }: Topi
         smooth: true,
         symbolSize: 8,
         data: safeData.map((item) => item.recommendRate),
-        lineStyle: { color: "#34d399", width: 3 },
-        itemStyle: { color: "#34d399", borderColor: "#bbf7d0", borderWidth: 1 },
+        lineStyle: { color: chartTheme.positive, width: 3 },
+        itemStyle: { color: chartTheme.positive, borderColor: chartTheme.text, borderWidth: 1 },
         markLine: {
           silent: true,
           symbol: "none",
-          label: { color: "#fb7185", formatter: "关注阈值 70%" },
-          lineStyle: { color: "rgba(251,113,133,0.46)", type: "dashed" },
+          label: { color: chartTheme.negative, formatter: "关注阈值 70%" },
+          lineStyle: { color: chartTheme.negativeMuted, type: "dashed" },
           data: [{ yAxis: attentionThreshold }],
         },
         label: {
           show: true,
           position: "top",
-          color: "#bbf7d0",
+          color: chartTheme.positive,
           formatter: (params: { value: number }) => `${Number(params.value).toFixed(1)}%`,
         },
       },

@@ -1,6 +1,7 @@
 "use client";
 
 import { ClientECharts } from "@/components/ClientECharts";
+import { useOpsChartTheme } from "@/components/useOpsChartTheme";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
 import type { OpsEvent, PlayerTrendPoint } from "@/types/dashboard";
 
@@ -18,6 +19,8 @@ type ChartClickParams = {
 };
 
 export function OnlineTrendChart({ data, opsEvents, onEventClick }: OnlineTrendChartProps) {
+  const chartTheme = useOpsChartTheme();
+
   if (!data.length) {
     return <ChartEmptyState height={330} />;
   }
@@ -25,17 +28,17 @@ export function OnlineTrendChart({ data, opsEvents, onEventClick }: OnlineTrendC
   const eventMap = new Map(opsEvents.map((event) => [event.event_id, event]));
 
   const option = {
-    backgroundColor: "transparent",
+    backgroundColor: chartTheme.chartBg,
     tooltip: {
       trigger: "axis",
-      backgroundColor: "rgba(2,6,23,0.96)",
-      borderColor: "rgba(103,232,249,0.28)",
-      textStyle: { color: "#e2e8f0" },
+      backgroundColor: chartTheme.tooltipBg,
+      borderColor: chartTheme.tooltipBorder,
+      textStyle: { color: chartTheme.text },
       formatter: (params: Array<{ dataIndex: number }>) => {
         const point = data[params[0].dataIndex];
         const event = point.event_id ? eventMap.get(point.event_id) : undefined;
         const eventLine = event
-          ? `<br/><span style="color:#facc15">事件：${event.event_name}</span><br/><span style="color:#cbd5e1">${event.description}</span>`
+          ? `<br/><span style="color:${chartTheme.warning}">事件：${event.event_name}</span><br/><span style="color:${chartTheme.textSecondary}">${event.description}</span>`
           : "";
 
         return [
@@ -50,18 +53,18 @@ export function OnlineTrendChart({ data, opsEvents, onEventClick }: OnlineTrendC
     xAxis: {
       type: "category",
       data: data.map((item) => formatTime(item.timestamp)),
-      axisLine: { lineStyle: { color: "#334155" } },
-      axisLabel: { color: "#94a3b8" },
+      axisLine: { lineStyle: { color: chartTheme.axis } },
+      axisLabel: { color: chartTheme.textMuted },
     },
     yAxis: {
       type: "value",
       name: "在线人数",
-      nameTextStyle: { color: "#94a3b8" },
+      nameTextStyle: { color: chartTheme.textMuted },
       axisLabel: {
-        color: "#94a3b8",
+        color: chartTheme.textMuted,
         formatter: (value: number) => `${(value / 10000).toFixed(0)}万`,
       },
-      splitLine: { lineStyle: { color: "rgba(148,163,184,0.16)" } },
+      splitLine: { lineStyle: { color: chartTheme.grid } },
     },
     series: [
       {
@@ -69,18 +72,18 @@ export function OnlineTrendChart({ data, opsEvents, onEventClick }: OnlineTrendC
         type: "line",
         smooth: true,
         data: data.map((item) => item.online_players),
-        areaStyle: { color: "rgba(34,211,238,0.15)" },
-        lineStyle: { color: "#22d3ee", width: 3 },
-        itemStyle: { color: "#22d3ee" },
+        areaStyle: { color: chartTheme.infoMuted },
+        lineStyle: { color: chartTheme.info, width: 3 },
+        itemStyle: { color: chartTheme.info },
         markPoint: {
           symbol: "pin",
           symbolSize: 58,
           label: {
-            color: "#0f172a",
+            color: chartTheme.mode === "light" ? "#fff8ea" : "#0f172a",
             fontSize: 10,
             formatter: (params: { name: string }) => params.name,
           },
-          itemStyle: { color: "#facc15" },
+          itemStyle: { color: chartTheme.warning },
           data: data
             .map((item, index) => {
               const event = item.event_id ? eventMap.get(item.event_id) : undefined;

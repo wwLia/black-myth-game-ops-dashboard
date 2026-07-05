@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ClientECharts } from "@/components/ClientECharts";
+import { useOpsChartTheme } from "@/components/useOpsChartTheme";
 import type { EChartsType } from "echarts";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
 import type { PlaytimeDistributionSegment } from "@/types/dashboard";
@@ -18,6 +19,7 @@ export function PlaytimeDistributionChart({
   activeSegment,
   onSegmentClick,
 }: PlaytimeDistributionChartProps) {
+  const chartTheme = useOpsChartTheme();
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const handleContainerClick = (event: MouseEvent | PointerEvent | React.MouseEvent<HTMLDivElement>) => {
     const box = chartContainerRef.current?.getBoundingClientRect();
@@ -85,13 +87,14 @@ export function PlaytimeDistributionChart({
   }
 
   const option = {
-    color: ["#38bdf8", "#34d399"],
+    backgroundColor: chartTheme.chartBg,
+    color: [chartTheme.info, chartTheme.positive],
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
-      backgroundColor: "rgba(2,6,23,0.94)",
-      borderColor: "rgba(103,232,249,0.25)",
-      textStyle: { color: "#e2e8f0" },
+      backgroundColor: chartTheme.tooltipBg,
+      borderColor: chartTheme.tooltipBorder,
+      textStyle: { color: chartTheme.text },
       formatter: (params: Array<{ name: string }>) => {
         const segment = safeData.find((item) => item.range === params[0]?.name);
 
@@ -103,34 +106,34 @@ export function PlaytimeDistributionChart({
           `<strong>${segment.range}</strong>`,
           `评论数：${segment.players.toLocaleString("zh-CN")}`,
           `推荐数：${segment.recommendedReviews.toLocaleString("zh-CN")}`,
-          `不推荐数：<span style="color:#fda4af">${segment.notRecommendedReviews.toLocaleString("zh-CN")}</span>`,
+          `不推荐数：<span style="color:${chartTheme.negative}">${segment.notRecommendedReviews.toLocaleString("zh-CN")}</span>`,
           `推荐率：${segment.recommendRate.toFixed(1)}%`,
         ].join("<br/>");
       },
     },
-    legend: { top: 0, textStyle: { color: "#cbd5e1" } },
+    legend: { top: 0, textStyle: { color: chartTheme.textSecondary } },
     grid: { left: 52, right: 48, top: 48, bottom: 42 },
     xAxis: {
       type: "category",
       data: safeData.map((item) => item.range),
-      axisLabel: { color: "#94a3b8" },
-      axisLine: { lineStyle: { color: "#334155" } },
+      axisLabel: { color: chartTheme.textMuted },
+      axisLine: { lineStyle: { color: chartTheme.axis } },
     },
     yAxis: [
       {
         type: "value",
         name: "评论数",
-        nameTextStyle: { color: "#94a3b8" },
-        axisLabel: { color: "#94a3b8" },
-        splitLine: { lineStyle: { color: "rgba(148,163,184,0.16)" } },
+        nameTextStyle: { color: chartTheme.textMuted },
+        axisLabel: { color: chartTheme.textMuted },
+        splitLine: { lineStyle: { color: chartTheme.grid } },
       },
       {
         type: "value",
         name: "推荐率",
         min: 0,
         max: 100,
-        nameTextStyle: { color: "#94a3b8" },
-        axisLabel: { color: "#94a3b8", formatter: "{value}%" },
+        nameTextStyle: { color: chartTheme.textMuted },
+        axisLabel: { color: chartTheme.textMuted, formatter: "{value}%" },
         splitLine: { show: false },
       },
     ],
@@ -144,7 +147,7 @@ export function PlaytimeDistributionChart({
           itemStyle: {
             color:
               activeSegment === item.segment
-                ? "#67e8f9"
+                ? chartTheme.info
                 : item.notRecommendedReviews > item.recommendedReviews
                   ? {
                       type: "linear",
@@ -153,8 +156,8 @@ export function PlaytimeDistributionChart({
                       x2: 0,
                       y2: 1,
                       colorStops: [
-                        { offset: 0, color: "#f59e0b" },
-                        { offset: 1, color: "rgba(244,63,94,0.34)" },
+                        { offset: 0, color: chartTheme.warning },
+                        { offset: 1, color: chartTheme.negativeMuted },
                       ],
                     }
                   : {
@@ -164,11 +167,11 @@ export function PlaytimeDistributionChart({
                     x2: 0,
                     y2: 1,
                     colorStops: [
-                      { offset: 0, color: "#38bdf8" },
-                      { offset: 1, color: "rgba(14,165,233,0.35)" },
+                      { offset: 0, color: chartTheme.info },
+                      { offset: 1, color: chartTheme.infoMuted },
                     ],
                   },
-            borderColor: activeSegment === item.segment ? "#cffafe" : "rgba(125,211,252,0.25)",
+            borderColor: activeSegment === item.segment ? chartTheme.text : chartTheme.axis,
             borderWidth: activeSegment === item.segment ? 2 : 1,
             borderRadius: [6, 6, 0, 0],
           },
@@ -176,7 +179,7 @@ export function PlaytimeDistributionChart({
         label: {
           show: true,
           position: "top",
-          color: "#e2e8f0",
+          color: chartTheme.text,
           formatter: (params: { dataIndex: number }) => safeData[params.dataIndex].players.toLocaleString("zh-CN"),
         },
       },
@@ -187,12 +190,12 @@ export function PlaytimeDistributionChart({
         smooth: true,
         symbolSize: 8,
         data: safeData.map((item) => item.recommendRate),
-        lineStyle: { color: "#34d399", width: 3 },
-        itemStyle: { color: "#34d399", borderColor: "#bbf7d0", borderWidth: 1 },
+        lineStyle: { color: chartTheme.positive, width: 3 },
+        itemStyle: { color: chartTheme.positive, borderColor: chartTheme.text, borderWidth: 1 },
         label: {
           show: true,
           position: "top",
-          color: "#bbf7d0",
+          color: chartTheme.positive,
           formatter: (params: { value: number }) => `${Number(params.value).toFixed(1)}%`,
         },
       },

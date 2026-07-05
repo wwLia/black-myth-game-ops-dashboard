@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { ClientECharts } from "@/components/ClientECharts";
 import { DataSourceBadge } from "@/components/DataSourceBadge";
+import { useOpsChartTheme, type OpsChartTheme } from "@/components/useOpsChartTheme";
 import type { Review } from "@/types/dashboard";
 
 export type PlaytimeSentimentScatterProps = {
@@ -88,6 +89,7 @@ export function PlaytimeSentimentScatter({
   onQuadrantSelect,
   onReviewClick,
 }: PlaytimeSentimentScatterProps) {
+  const chartTheme = useOpsChartTheme();
   const validReviews = useMemo(() => reviews.filter(hasValidScatterPoint), [reviews]);
   const sampledReviews = useMemo(() => sampleReviews(validReviews, scatterSampleLimit, selectedReviewId), [
     validReviews,
@@ -111,9 +113,9 @@ export function PlaytimeSentimentScatter({
     data: scatterPoints.filter((point) => point[7] === topic),
     symbolSize: (value: ScatterPoint) => Math.min(30, Math.max(7, Math.sqrt(Math.max(0, value[2])) * 2.1)),
     itemStyle: {
-      color: (params: { data: ScatterPoint }) => getPointColor(params.data),
+      color: (params: { data: ScatterPoint }) => getPointColor(params.data, chartTheme),
       opacity: 0.78,
-      borderColor: (params: { data: ScatterPoint }) => getPointBorderColor(params.data),
+      borderColor: (params: { data: ScatterPoint }) => getPointBorderColor(params.data, chartTheme),
       borderWidth: 1,
     },
     emphasis: { focus: "series", itemStyle: { opacity: 1, borderWidth: 2 } },
@@ -135,12 +137,13 @@ export function PlaytimeSentimentScatter({
   }
 
   const option = {
-    color: topics.map((topic) => topicColors[topic] ?? "#67e8f9"),
+    backgroundColor: chartTheme.chartBg,
+    color: topics.map((topic) => getTopicColor(topic, chartTheme)),
     tooltip: {
       trigger: "item",
-      backgroundColor: "rgba(2,6,23,0.96)",
-      borderColor: "rgba(103,232,249,0.28)",
-      textStyle: { color: "#e2e8f0" },
+      backgroundColor: chartTheme.tooltipBg,
+      borderColor: chartTheme.tooltipBorder,
+      textStyle: { color: chartTheme.text },
       formatter: (params: { data: ScatterPoint }) => {
         const [playtimeHours, sentimentScore, attentionScore, , userSegment, recommendation, sentiment, topic, summary] =
           params.data;
@@ -148,8 +151,8 @@ export function PlaytimeSentimentScatter({
           `<strong>${topic}</strong>`,
           `用户分层：${userSegment}`,
           `游戏时长：${playtimeHours.toFixed(1)}h`,
-          `是否推荐：${formatTooltipTag(recommendation, recommendation.includes("不") ? "#fda4af" : "#86efac")}`,
-          `情绪：${formatTooltipTag(`${sentiment} (${sentimentScore.toFixed(2)})`, sentimentScore < 0 ? "#fda4af" : sentimentScore > 0 ? "#86efac" : "#cbd5e1")}`,
+          `是否推荐：${formatTooltipTag(recommendation, recommendation.includes("不") ? chartTheme.negative : chartTheme.positive, chartTheme.tagBg)}`,
+          `情绪：${formatTooltipTag(`${sentiment} (${sentimentScore.toFixed(2)})`, sentimentScore < 0 ? chartTheme.negative : sentimentScore > 0 ? chartTheme.positive : chartTheme.neutral, chartTheme.tagBg)}`,
           `关注度：${attentionScore.toFixed(1)}`,
           `评论摘要：${summary}`,
         ].join("<br/>");
@@ -158,44 +161,44 @@ export function PlaytimeSentimentScatter({
     legend: {
       type: "scroll",
       top: 0,
-      textStyle: { color: "#cbd5e1" },
-      pageIconColor: "#67e8f9",
-      pageTextStyle: { color: "#cbd5e1" },
+      textStyle: { color: chartTheme.textSecondary },
+      pageIconColor: chartTheme.info,
+      pageTextStyle: { color: chartTheme.textSecondary },
     },
     grid: { left: 48, right: 24, top: 54, bottom: 44 },
     xAxis: {
       name: "游戏时长(h)",
       min: 0,
       max: 60,
-      nameTextStyle: { color: "#94a3b8" },
-      axisLabel: { color: "#94a3b8" },
-      axisLine: { lineStyle: { color: "#334155" } },
-      splitLine: { lineStyle: { color: "rgba(148,163,184,0.14)" } },
+      nameTextStyle: { color: chartTheme.textMuted },
+      axisLabel: { color: chartTheme.textMuted },
+      axisLine: { lineStyle: { color: chartTheme.axis } },
+      splitLine: { lineStyle: { color: chartTheme.grid } },
     },
     yAxis: {
       name: "情绪分",
       min: -1,
       max: 1,
-      nameTextStyle: { color: "#94a3b8" },
-      axisLabel: { color: "#94a3b8" },
-      axisLine: { lineStyle: { color: "#334155" } },
-      splitLine: { lineStyle: { color: "rgba(148,163,184,0.14)" } },
+      nameTextStyle: { color: chartTheme.textMuted },
+      axisLabel: { color: chartTheme.textMuted },
+      axisLine: { lineStyle: { color: chartTheme.axis } },
+      splitLine: { lineStyle: { color: chartTheme.grid } },
     },
     series,
     graphic: [
-      rectGraphic("早期流失风险", 58, 188, "rgba(244,63,94,0.11)", "#fda4af"),
-      rectGraphic("深度反馈用户", 382, 188, "rgba(245,158,11,0.11)", "#fde68a"),
-      rectGraphic("初期印象良好", 58, 56, "rgba(34,211,238,0.08)", "#a5f3fc"),
-      rectGraphic("核心口碑用户", 382, 56, "rgba(20,184,166,0.1)", "#99f6e4"),
+      rectGraphic("早期流失风险", 58, 188, chartTheme.negativeMuted, chartTheme.negative, chartTheme.grid),
+      rectGraphic("深度反馈用户", 382, 188, chartTheme.warningMuted, chartTheme.warning, chartTheme.grid),
+      rectGraphic("初期印象良好", 58, 56, chartTheme.infoMuted, chartTheme.info, chartTheme.grid),
+      rectGraphic("核心口碑用户", 382, 56, chartTheme.positiveMuted, chartTheme.positive, chartTheme.grid),
       {
         type: "line",
         shape: { x1: 374, y1: 54, x2: 374, y2: 316 },
-        style: { stroke: "rgba(125,211,252,0.55)", lineDash: [6, 6], lineWidth: 1 },
+        style: { stroke: chartTheme.axis, lineDash: [6, 6], lineWidth: 1 },
       },
       {
         type: "line",
         shape: { x1: 48, y1: 186, x2: 740, y2: 186 },
-        style: { stroke: "rgba(125,211,252,0.55)", lineDash: [6, 6], lineWidth: 1 },
+        style: { stroke: chartTheme.axis, lineDash: [6, 6], lineWidth: 1 },
       },
     ],
   };
@@ -277,14 +280,14 @@ export function PlaytimeSentimentScatter({
   );
 }
 
-function rectGraphic(text: string, x: number, y: number, fill: string, textColor = "#cbd5e1") {
+function rectGraphic(text: string, x: number, y: number, fill: string, textColor = "#cbd5e1", stroke = "rgba(148,163,184,0.16)") {
   return {
     type: "group",
     children: [
       {
         type: "rect",
         shape: { x, y, width: 300, height: 118 },
-        style: { fill, stroke: "rgba(148,163,184,0.16)" },
+        style: { fill, stroke },
       },
       {
         type: "text",
@@ -296,46 +299,50 @@ function rectGraphic(text: string, x: number, y: number, fill: string, textColor
   };
 }
 
-function getPointColor(point: ScatterPoint): string {
+function getTopicColor(topic: string, theme: OpsChartTheme): string {
+  return topicColors[topic] ?? theme.info;
+}
+
+function getPointColor(point: ScatterPoint, theme: OpsChartTheme): string {
   const [playtimeHours, sentimentScore, , , , recommendation, sentiment] = point;
   const isNegativePoint = recommendation.includes("不") || sentiment.includes("负") || sentimentScore < 0;
 
   if (isNegativePoint && playtimeHours >= thresholdHours) {
-    return "#f59e0b";
+    return theme.warning;
   }
 
   if (isNegativePoint) {
-    return "#f43f5e";
+    return theme.negative;
   }
 
   if (sentimentScore > 0 && playtimeHours >= thresholdHours) {
-    return "#34d399";
+    return theme.positive;
   }
 
   if (sentimentScore > 0) {
-    return "#22d3ee";
+    return theme.info;
   }
 
-  return "#94a3b8";
+  return theme.neutral;
 }
 
-function getPointBorderColor(point: ScatterPoint): string {
+function getPointBorderColor(point: ScatterPoint, theme: OpsChartTheme): string {
   const [playtimeHours, sentimentScore, , , , recommendation, sentiment] = point;
   const isNegativePoint = recommendation.includes("不") || sentiment.includes("负") || sentimentScore < 0;
 
   if (isNegativePoint && playtimeHours >= thresholdHours) {
-    return "#fecdd3";
+    return theme.negative;
   }
 
   if (isNegativePoint) {
-    return "#ffe4e6";
+    return theme.negative;
   }
 
-  return "#e0f2fe";
+  return theme.text;
 }
 
-function formatTooltipTag(label: string, color: string): string {
-  return `<span style="display:inline-flex;border:1px solid ${color};color:${color};border-radius:999px;padding:1px 6px;background:rgba(15,23,42,0.72)">${label}</span>`;
+function formatTooltipTag(label: string, color: string, background: string): string {
+  return `<span style="display:inline-flex;border:1px solid ${color};color:${color};border-radius:999px;padding:1px 6px;background:${background}">${label}</span>`;
 }
 
 function getQuadrantCardClassName(quadrantId: string, isActive: boolean): string {
