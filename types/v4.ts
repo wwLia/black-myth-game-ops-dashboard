@@ -376,6 +376,7 @@ export type V4AnalyticsSet = {
 
 export type V4WukongDataSeed = {
   updatedAt: string;
+  detailReviewCount: number;
   totalReviews: number;
   recommendedReviews: number;
   notRecommendedReviews: number;

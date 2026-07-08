@@ -315,8 +315,11 @@
 
 .v4-sidebar-footer p {
   margin: 0;
+  max-height: 126px;
+  overflow: auto;
   font-size: 11px;
   line-height: 1.55;
+  scrollbar-width: thin;
 }
 
 .v4-topbar {
@@ -503,6 +506,7 @@
   min-width: 0;
   min-height: 112px;
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-rows: auto 1fr auto;
@@ -524,7 +528,18 @@
     linear-gradient(145deg, color-mix(in srgb, var(--tone-color, var(--v4-accent)) 12%, transparent), transparent 62%),
     var(--v4-surface);
   box-shadow: 0 16px 34px color-mix(in srgb, var(--tone-color, var(--v4-accent)) 18%, transparent);
-  transform: translateY(-2px);
+  transform: none;
+}
+
+.v4-kpi-card.is-selected:hover {
+  border-color: color-mix(in srgb, var(--tone-color, var(--v4-accent)) 72%, var(--v4-border));
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--tone-color, var(--v4-accent)) 20%, transparent), transparent 64%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tone-color, var(--v4-accent)) 8%, transparent), transparent 58%),
+    var(--v4-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tone-color, var(--v4-accent)) 34%, transparent),
+    0 18px 42px color-mix(in srgb, var(--tone-color, var(--v4-accent)) 26%, transparent);
 }
 
 .v4-kpi-card::before,
@@ -535,6 +550,35 @@
   inset: 0 auto 0 0;
   width: 3px;
   background: var(--tone-color, var(--v4-accent));
+  z-index: 2;
+}
+
+.v4-kpi-card::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--tone-color, var(--v4-accent)) 24%, transparent), transparent 34%),
+    linear-gradient(135deg, color-mix(in srgb, var(--tone-color, var(--v4-accent)) 12%, transparent), transparent 72%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-color, var(--v4-accent)) 18%, transparent);
+  transition: opacity 160ms ease;
+}
+
+.v4-kpi-card:hover::after {
+  opacity: 0.72;
+}
+
+.v4-kpi-card.is-selected:hover::after {
+  opacity: 1;
+}
+
+.v4-kpi-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .v4-kpi-icon,
@@ -548,6 +592,19 @@
   border: 1px solid var(--tone-border, var(--v4-accent-border));
   background: color-mix(in srgb, var(--tone-color, var(--v4-accent)) 13%, transparent);
   color: var(--tone-color, var(--v4-accent-hover));
+}
+
+.v4-kpi-card:hover .v4-kpi-icon,
+.v4-kpi-card.is-selected:hover .v4-kpi-icon {
+  border-color: color-mix(in srgb, var(--tone-color, var(--v4-accent)) 72%, var(--v4-border));
+  background: color-mix(in srgb, var(--tone-color, var(--v4-accent)) 22%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tone-color, var(--v4-accent)) 22%, transparent);
+}
+
+.v4-kpi-card:hover .v4-kpi-value,
+.v4-kpi-card.is-selected:hover .v4-kpi-value {
+  color: color-mix(in srgb, var(--tone-color, var(--v4-accent)) 42%, var(--v4-text));
+  text-shadow: 0 0 18px color-mix(in srgb, var(--tone-color, var(--v4-accent)) 20%, transparent);
 }
 
 .v4-kpi-copy {
@@ -4372,6 +4429,17 @@
     linear-gradient(145deg, color-mix(in srgb, var(--tone-color, var(--v4-accent)) 14%, transparent), transparent 64%),
     color-mix(in srgb, var(--v4-surface-strong) 62%, transparent);
   border-color: color-mix(in srgb, var(--tone-color, var(--v4-accent)) 44%, var(--v4-border));
+}
+
+.v4-project-overview .v4-project-focus-grid > button {
+  box-shadow:
+    inset 3px 0 0 color-mix(in srgb, var(--tone-color, var(--v4-accent)) 62%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--v4-surface-soft) 76%, transparent),
+    0 12px 26px color-mix(in srgb, var(--v4-page-bg) 36%, transparent);
+}
+
+.v4-project-overview .v4-project-focus-grid > button small {
+  color: var(--tone-text, var(--v4-text-muted));
 }
 
 /* Final V4 review pass: keep dashboard cards aligned and content dense. */

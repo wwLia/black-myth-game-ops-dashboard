@@ -22,15 +22,15 @@ V4 uses left sidebar + top control bar + KPI row + dashboard grid + secondary wo
 
 | Order | Sidebar page | Responsibility | Wukong | Zhongkui |
 | --- | --- | --- | --- | --- |
-| 1 | Project Overview / 项目总览 | Home dashboard, project status, KPI, key risk/opportunity, timeline snapshot, drill-downs | Real V3 review/derived/public summary | Pre-release mock/future summary |
+| 1 | Project Overview / 项目总览 | Home dashboard, project status, KPI, key risk/opportunity, timeline snapshot, drill-downs | Wukong aggregate/detail review summary, derived analytics, public references | Pre-release mock/future summary |
 | 2 | External Signals / 外部信号 | External Signal Radar, industry news, competitor moves, platform events, KOL/community hotspots, related project/team/Brief/Timeline/Issue entries | Public/mock/future signals | Primary pre-release input |
-| 3 | Data Analytics / 数据分析 | Marketing KPI, public sales milestones, mock sales curve based on public anchors, wishlist/marketing future integrations, V3 player review analytics | Real/derived reviews plus public sales references | Pre-release marketing readiness and future integration only |
-| 4 | Executive Summary / 管理层摘要 | Management-facing summary, core findings, risks, opportunities, actions, review output | V3 findings and action closure | Stage report with mock/future boundaries |
-| 5 | Issue & Ticket Hub / 问题与工单中心 | Combined Issue Center and Action Workbench; issue detail, evidence, ticket, owner, status, next action, review | Real/derived issues and tickets with V3 evidence | Mock/future pre-release risks and planning tickets |
+| 3 | Data Analytics / 数据分析 | Marketing KPI, public sales milestones, mock sales curve based on public anchors, wishlist/marketing future integrations, Wukong review analytics | Real/derived reviews plus public sales references | Pre-release marketing readiness and future integration only |
+| 4 | Executive Summary / 管理层摘要 | Management-facing summary, core findings, risks, opportunities, actions, review output | Review-derived findings and action closure | Stage report with mock/future boundaries |
+| 5 | Issue & Ticket Hub / 问题与工单中心 | Combined Issue Center and Action Workbench; issue detail, evidence, ticket, owner, status, next action, review | Real/derived issues and tickets with traceable Wukong evidence | Mock/future pre-release risks and planning tickets |
 | 6 | Business & Content / 商务与内容管理 | Brief Generator, FAQ draft, KOL topics, media brief, UGC suggestions, communication opportunities, content asset opportunities | Derived FAQ/content opportunities | Core pre-release content preparation |
 | 7 | Team & Review / 团队责任与复盘 | Owner view, team filters, issue counts, blockers, status, collaboration suggestions, meeting notes, weekly/monthly review | Owner-role workflow and action status | Pre-release team tasks and blockers |
 | 8 | Timeline & Version Review / 版本时间线与复盘 | Project timeline, next-version issues, release gates, review output | Public/derived/mock timeline and next patch items | Mock/future milestone timeline |
-| 9 | Data Assets & Method / 数据资产与方法说明 | Data Catalog, Data Quality, Future Integrations, semantic tag rules, real/derived/mock/future boundaries | Full V3 data boundary | Mock/future disabled-module boundary |
+| 9 | Data Assets & Method / 数据资产与方法说明 | Data Catalog, Data Quality, Future Integrations, semantic tag rules, real/derived/mock/future boundaries | Full Wukong source, sample, method, and boundary notes | Mock/future disabled-module boundary |
 
 ## Secondary Data Surfaces
 

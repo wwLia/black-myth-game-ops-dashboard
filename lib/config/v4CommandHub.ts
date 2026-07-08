@@ -38,6 +38,39 @@ import type {
 
 const WUKONG_LIVE_DAYS_AS_OF_2026_07_07 = "686 天";
 const ZHONGKUI_RELEASE_COUNTDOWN = "还有 525 天";
+const WUKONG_SOURCE_NAME = "阿里云天池 Black Myth: Wukong Steam launch review dataset";
+const WUKONG_SOURCE_PLATFORM = "Steam";
+const WUKONG_AGGREGATE_DATE_RANGE = "2024-08-19 至 2024-08-21";
+const WUKONG_DETAIL_DATE_RANGE = "2024-08-20 至 2024-08-21";
+const WUKONG_AGGREGATE_REVIEW_COUNT = 15869;
+const WUKONG_DETAIL_REVIEW_COUNT = 2500;
+const WUKONG_RECOMMENDED_COUNT = 13285;
+const WUKONG_NOT_RECOMMENDED_COUNT = 2584;
+const WUKONG_RECOMMEND_RATE = 83.72;
+const WUKONG_AVG_PLAYTIME = 9.76;
+const WUKONG_MEDIAN_PLAYTIME = 9.3;
+const WUKONG_MAX_PLAYTIME = 127.2;
+const WUKONG_SAMPLE_FIELDS = "review_id、user_id、platform、game、published_date、recommendation、is_recommended、playtime_hours、user_segment、content_clean、topic、sentiment、sentiment_score、attention_score、urgency、suggested_action";
+const WUKONG_SOURCE_BOUNDARY = `${WUKONG_SOURCE_NAME}；平台 ${WUKONG_SOURCE_PLATFORM}；聚合统计覆盖 ${WUKONG_AGGREGATE_DATE_RANGE}，共 ${formatNumber(WUKONG_AGGREGATE_REVIEW_COUNT)} 条评论；可追溯明细样本 ${formatNumber(WUKONG_DETAIL_REVIEW_COUNT)} 条，覆盖 ${WUKONG_DETAIL_DATE_RANGE}；字段含 ${WUKONG_SAMPLE_FIELDS}。`;
+const WUKONG_METHOD_BOUNDARY = "评论样本仅用于玩家反馈发现、证据追溯和方向性复核；不能直接推断销量、退款、留存、ROI 或全量玩家态度。";
+
+export const v4WukongSampleProvenance = {
+  sourceName: WUKONG_SOURCE_NAME,
+  platform: WUKONG_SOURCE_PLATFORM,
+  aggregateDateRange: WUKONG_AGGREGATE_DATE_RANGE,
+  detailDateRange: WUKONG_DETAIL_DATE_RANGE,
+  aggregateReviewCount: WUKONG_AGGREGATE_REVIEW_COUNT,
+  detailReviewCount: WUKONG_DETAIL_REVIEW_COUNT,
+  recommendedCount: WUKONG_RECOMMENDED_COUNT,
+  notRecommendedCount: WUKONG_NOT_RECOMMENDED_COUNT,
+  recommendRate: WUKONG_RECOMMEND_RATE,
+  avgPlaytime: WUKONG_AVG_PLAYTIME,
+  medianPlaytime: WUKONG_MEDIAN_PLAYTIME,
+  maxPlaytime: WUKONG_MAX_PLAYTIME,
+  fields: WUKONG_SAMPLE_FIELDS,
+  sourceBoundary: WUKONG_SOURCE_BOUNDARY,
+  methodBoundary: WUKONG_METHOD_BOUNDARY,
+} as const;
 
 export const v4ProjectOptions: V4Option[] = [
   { label: "黑神话：悟空", value: "wukong", title: "Black Myth: Wukong" },
@@ -181,7 +214,7 @@ export const v4SourceTone: Record<V4SourceType, V4Tone> = {
 };
 
 export const v4LegendItems: V4LegendItem[] = [
-  { label: v4TagLabels.source.real, description: "公开 Steam 评论样本及直接统计。", tone: "jade" },
+  { label: v4TagLabels.source.real, description: `${WUKONG_SOURCE_NAME}；含聚合统计与可追溯明细样本。`, tone: "jade" },
   { label: v4TagLabels.source.derived, description: "由评论、主题、风险或规则推导。", tone: "purple" },
   { label: v4TagLabels.source.mock, description: "用于演示内部流程和状态，不作为真实结论。", tone: "amber" },
   { label: v4TagLabels.source.future, description: "需要未来接入 API、项目管理或内部系统。", tone: "cyan" },
@@ -314,7 +347,7 @@ const actionEvidenceSeeds: Record<string, V4ActionEvidenceSeed> = {
     sourceCommentId: "r_ac033b3d4ef5",
     sourceCommentExcerpt: "现阶段不推荐，等补丁，等优化，卡的要死。",
     sourceReviewText: "现阶段不推荐，等补丁，等优化，卡的要死，按照默认画质，刚开始天庭打架就是马赛克大乱斗。",
-    sourceReviewMeta: { reviewId: "r_ac033b3d4ef5", recommendation: "不推荐", playtimeHours: 10, topic: "性能优化", createdAt: "2024-08-20", dataBoundary: "V3 Steam 公开评论样本；仅作为性能线索，需技术复核。" },
+    sourceReviewMeta: { reviewId: "r_ac033b3d4ef5", recommendation: "不推荐", playtimeHours: 10, topic: "性能优化", createdAt: "2024-08-20", dataBoundary: `${WUKONG_SOURCE_NAME} 明细样本；仅作为性能线索，需技术复核。` },
     relatedReportId: "wk-r2",
   },
   "wk-a2": {
@@ -325,7 +358,7 @@ const actionEvidenceSeeds: Record<string, V4ActionEvidenceSeed> = {
     sourceCommentId: "r_1db5e43ec4fe",
     sourceCommentExcerpt: "预售购买玩家遇到解压、下载和启动体验问题，早期体验受阻。",
     sourceReviewText: "预售购买玩家。19号就把游戏给下载好了，20号10点多一开服就启动游戏，然后开始解压缩，解压缩那叫一个费劲。",
-    sourceReviewMeta: { reviewId: "r_1db5e43ec4fe", recommendation: "不推荐", playtimeHours: 9.8, topic: "价格购买", createdAt: "2024-08-20", dataBoundary: "V3 Steam 公开评论样本；只能说明早期体验线索，不能推断购买转化或退款。" },
+    sourceReviewMeta: { reviewId: "r_1db5e43ec4fe", recommendation: "不推荐", playtimeHours: 9.8, topic: "价格购买", createdAt: "2024-08-20", dataBoundary: `${WUKONG_SOURCE_NAME} 明细样本；只能说明早期体验线索，不能推断购买转化或退款。` },
     relatedReportId: "wk-r2",
   },
   "wk-a3": {
@@ -336,7 +369,7 @@ const actionEvidenceSeeds: Record<string, V4ActionEvidenceSeed> = {
     sourceCommentId: "r_ddeee91024ec",
     sourceCommentExcerpt: "地图引导、堆怪、Boss 视角和机动性被高时长不推荐样本集中提及。",
     sourceReviewText: "地图引导一坨，没有辨识度。堆怪堆的跟屎一样，一个怪追十万八千里。亢金龙boss战更是重量级。",
-    sourceReviewMeta: { reviewId: "r_ddeee91024ec", recommendation: "不推荐", playtimeHours: 22.4, topic: "战斗体验", createdAt: "2024-08-21", dataBoundary: "V3 Steam 公开评论样本；作为深度体验问题线索，需策划与技术复核。" },
+    sourceReviewMeta: { reviewId: "r_ddeee91024ec", recommendation: "不推荐", playtimeHours: 22.4, topic: "战斗体验", createdAt: "2024-08-21", dataBoundary: `${WUKONG_SOURCE_NAME} 明细样本；作为深度体验问题线索，需策划与技术复核。` },
     relatedReportId: "wk-r2",
   },
   "wk-a4": {
@@ -347,7 +380,7 @@ const actionEvidenceSeeds: Record<string, V4ActionEvidenceSeed> = {
     sourceCommentId: "r_976dbe1847dc",
     sourceCommentExcerpt: "人物面孔、剧情配乐和文化亲切感形成正向口碑素材。",
     sourceReviewText: "无论是人物面孔，还是剧情配乐。都给人一种莫名的亲切感。玩了16年游戏，都从未有这种感觉。",
-    sourceReviewMeta: { reviewId: "r_976dbe1847dc", recommendation: "推荐", playtimeHours: 55.1, topic: "剧情文化", createdAt: "2024-08-21", dataBoundary: "V3 Steam 公开评论样本；作为内容素材候选，使用前需人工复核语境。" },
+    sourceReviewMeta: { reviewId: "r_976dbe1847dc", recommendation: "推荐", playtimeHours: 55.1, topic: "剧情文化", createdAt: "2024-08-21", dataBoundary: `${WUKONG_SOURCE_NAME} 明细样本；作为内容素材候选，使用前需人工复核语境。` },
     relatedReportId: "wk-r3",
   },
   "wk-a5": {
@@ -357,7 +390,7 @@ const actionEvidenceSeeds: Record<string, V4ActionEvidenceSeed> = {
     sourceInsightId: "wk-insight-data-boundary",
     sourceCommentId: "dataset-boundary",
     sourceCommentExcerpt: "评论样本只能支持方向性判断，Mock 状态不能代表真实内部工单。",
-    sourceReviewText: "V3 评论样本用于问题发现和方向性验证，不能直接推断销量、退款、留存或 ROI。",
+    sourceReviewText: `${WUKONG_SOURCE_NAME} 评论样本用于问题发现和方向性验证，不能直接推断销量、退款、留存或 ROI。`,
     sourceReviewMeta: { reviewId: "dataset-boundary", recommendation: "不可用", topic: "数据边界", dataBoundary: "方法说明；不是单条玩家评论。" },
     relatedReportId: "wk-r6",
   },
@@ -433,8 +466,8 @@ function actionStatusForIssueStatus(status: V4IssueStatus): V4ActionItem["action
 
 function sourceBoundaryForAction(projectId: V4ProjectId, source: V4SourceType): string {
   if (projectId === "zhongkui") return "预发行项目：未接入真实玩家评论；仅展示 Mock / Future Integration。";
-  if (source === "real") return "V3 Steam 公开评论样本；仅用于样本统计和证据追溯。";
-  if (source === "derived") return "V3 真实样本上的分析推导；需人工复核，不能直接推断销量、退款、留存或 ROI。";
+  if (source === "real") return `${WUKONG_SOURCE_NAME} 明细样本；仅用于样本统计和证据追溯。`;
+  if (source === "derived") return `${WUKONG_SOURCE_NAME} 聚合统计 / 明细样本上的分析推导；需人工复核，不能直接推断销量、退款、留存或 ROI。`;
   if (source === "mock") return "Mock演示；用于流程结构，不代表真实内部工单。";
   return "未来接入；需连接项目管理、工单或数据系统后使用。";
 }
@@ -620,10 +653,12 @@ const wukongScatterPoints: V4ScatterPoint[] = [
 const zhongkuiScatterPoints: V4ScatterPoint[] = [];
 
 const wukongQualityNotes: V4DataQualityNote[] = [
-  { title: "真实样本", detail: "聚合口径覆盖 2024-08-19 至 2024-08-21 的 15,869 条 Steam 评论样本。", source: "real" },
+  { title: "原始数据源", detail: `${WUKONG_SOURCE_NAME}；平台 ${WUKONG_SOURCE_PLATFORM}；聚合统计覆盖 ${WUKONG_AGGREGATE_DATE_RANGE}。`, source: "real" },
+  { title: "聚合统计样本", detail: `${formatNumber(WUKONG_AGGREGATE_REVIEW_COUNT)} 条 Steam 评论；推荐 ${formatNumber(WUKONG_RECOMMENDED_COUNT)}，不推荐 ${formatNumber(WUKONG_NOT_RECOMMENDED_COUNT)}，推荐率 ${WUKONG_RECOMMEND_RATE.toFixed(2)}%。`, source: "real" },
+  { title: "可追溯明细样本", detail: `${formatNumber(WUKONG_DETAIL_REVIEW_COUNT)} 条评论明细，覆盖 ${WUKONG_DETAIL_DATE_RANGE}；用于评论摘录、证据追溯和 ActionTicket 来源，不暴露用户链接或敏感账号信息。`, source: "real" },
   { title: "分析推导", detail: "四象限、Issue、行动建议来自主题、推荐状态、时长分层和规则推导，需人工复核。", source: "derived" },
   { title: "Mock 状态", detail: "负责人、截止时间、处理状态、构建健康和复盘状态为 Mock演示 / 未来接入。", source: "mock" },
-  { title: "边界", detail: "不能用评论样本直接推断销量、退款、留存或 ROI，也不能代表全量玩家态度。", source: "derived" },
+  { title: "边界", detail: WUKONG_METHOD_BOUNDARY, source: "derived" },
 ];
 
 const zhongkuiQualityNotes: V4DataQualityNote[] = [
@@ -700,9 +735,9 @@ const zhongkuiAnalytics: V4AnalyticsSet = {
 };
 
 const wukongKpis: V4Kpi[] = [
-  kpi("sample", "评论样本", "Review Sample", "15,869", "公开样本", "jade", "real", "analytics", [8, 10902, 4959], "来自 V3 Steam 评论样本的评论总量。"),
-  kpi("sentiment", "推荐率", "Recommend Rate", "83.7%", "13,285 条推荐", "jade", "real", "feedback", [100, 86, 79], "来自 V3 真实样本的推荐状态统计，不代表全量玩家态度。"),
-  kpi("negative", "不推荐评论", "不推荐样本", "2,584", "需复核主题", "red", "real", "issues", [0, 1525, 1059], "来自 V3 真实样本的不推荐评论数量，用于发现问题线索。"),
+  kpi("sample", "评论样本", "Review Sample", "15,869", "公开样本", "jade", "real", "analytics", [8, 10902, 4959], `${WUKONG_SOURCE_NAME} 聚合统计评论总量。`),
+  kpi("sentiment", "推荐率", "Recommend Rate", "83.7%", "13,285 条推荐", "jade", "real", "feedback", [100, 86, 79], `${WUKONG_SOURCE_NAME} 推荐状态统计，不代表全量玩家态度。`),
+  kpi("negative", "不推荐评论", "不推荐样本", "2,584", "需复核主题", "red", "real", "issues", [0, 1525, 1059], `${WUKONG_SOURCE_NAME} 不推荐评论数量，用于发现问题线索。`),
   kpi("issues", "待处理问题", "Open Issues", "5", "分析推导", "amber", "derived", "issues", [7, 6, 6, 5, 5], "由评论主题、负向比例和风险规则推导的问题池。"),
   kpi("signals", "外部信号", "External Signals", "4", "环境扫描", "purple", "public", "signals", [1, 2, 3, 4], "外部信号只用于环境扫描，不能直接推断销量、退款或留存。"),
   kpi("health", "版本健康度", "Build Health", "92%", "健康", "gold", "mock", "release", [86, 88, 90, 89, 91, 92], "构建健康度为 Mock演示，需要接入真实构建与 QA 系统。", "gauge"),
@@ -774,7 +809,7 @@ const zhongkuiSignals: V4ExternalSignal[] = [
 ];
 
 const wukongTimeline: V4TimelineItem[] = [
-  timeline("wk-t1", "08-19", "上线首日评论样本进入数据池", "公开样本", "done", "real", "V3 数据集中包含首日公开评论样本。", "数据负责人"),
+  timeline("wk-t1", "08-19", "上线首日评论样本进入数据池", "公开样本", "done", "real", `${WUKONG_SOURCE_NAME} 聚合统计包含首日公开评论样本。`, "数据负责人"),
   timeline("wk-t2", "08-20", "评论高峰与推荐率复核", "数据复核", "active", "real", "评论量高峰日需要结合主题和不推荐评论复核。", "数据负责人"),
   timeline("wk-t3", "08-21", "性能与战斗体验问题聚合", "问题推导", "risk", "derived", "由不推荐评论和主题分布推导高优先级问题。", "技术负责人"),
   timeline("wk-t4", "本周", "版本修复与 FAQ 准备", "流程演示", "pending", "mock", "状态、截止时间和处理人需要未来接入工单系统。", "制作负责人"),
@@ -790,10 +825,10 @@ const zhongkuiTimeline: V4TimelineItem[] = [
 ];
 
 const wukongIssues: V4Issue[] = [
-  issue("#WK-101", "性能优化反馈需要技术复核", "high", "high", "validating", "技术负责人", "2 小时前", "derived", "性能稳定性", "不推荐评论集中，涉及崩溃、卡顿和配置体验。", "复核配置、帧率、崩溃与补丁反馈。", "来自 V3 评论主题和不推荐评论的分析推导。", "release"),
-  issue("#WK-102", "战斗体验反馈需要策划拆解", "high", "high", "assigned", "策划负责人", "5 小时前", "derived", "战斗体验", "涉及 Boss 难度、判定、键鼠操作和新手流失。", "拆分首小时体验、Boss 难度和操作反馈。", "来自 V3 不推荐评论样本的主题聚合。", "issues"),
+  issue("#WK-101", "性能优化反馈需要技术复核", "high", "high", "validating", "技术负责人", "2 小时前", "derived", "性能稳定性", "不推荐评论集中，涉及崩溃、卡顿和配置体验。", "复核配置、帧率、崩溃与补丁反馈。", `来自 ${WUKONG_SOURCE_NAME} 的主题和不推荐评论分析推导。`, "release"),
+  issue("#WK-102", "战斗体验反馈需要策划拆解", "high", "high", "assigned", "策划负责人", "5 小时前", "derived", "战斗体验", "涉及 Boss 难度、判定、键鼠操作和新手流失。", "拆分首小时体验、Boss 难度和操作反馈。", `来自 ${WUKONG_SOURCE_NAME} 不推荐评论样本的主题聚合。`, "issues"),
   issue("#WK-103", "价格购买预期需要客服与社区解释", "medium", "medium", "processing", "客服负责人", "1 天前", "derived", "购买预期", "低时长负向反馈中包含购买预期和退款表达。", "准备 FAQ 和客服答复边界。", "评论数据只能提示线索，不能直接推断退款。", "feedback"),
-  issue("#WK-104", "剧情文化高口碑可沉淀内容素材", "medium", "medium", "watching", "社区负责人", "1 天前", "real", "内容素材机会", "剧情文化推荐率高，适合转化为社区内容。", "沉淀剧情解释、攻略和 UGC 选题。", "来自真实样本主题分布与推荐状态。", "content"),
+  issue("#WK-104", "剧情文化高口碑可沉淀内容素材", "medium", "medium", "watching", "社区负责人", "1 天前", "real", "内容素材机会", "剧情文化推荐率高，适合转化为社区内容。", "沉淀剧情解释、攻略和 UGC 选题。", `来自 ${WUKONG_SOURCE_NAME} 的主题分布与推荐状态。`, "content"),
   issue("#WK-105", "运营活动 FAQ 与版本复盘待整合", "low", "medium", "pending", "发行负责人", "2 天前", "mock", "发行输出", "活动状态与 FAQ 需要未来接入内部流程。", "生成周报、FAQ 和复盘摘要。", "内部状态为 Mock演示，不参与真实业务判断。", "settings"),
 ];
 
@@ -824,7 +859,7 @@ const zhongkuiOwners: V4Owner[] = [
 ];
 
 const wukongChecklist: V4ChecklistItem[] = [
-  checklist("wk-c1", "性能问题复核", "技术负责人", "validating", "derived", "从 V3 不推荐评论中抽取性能相关线索。"),
+  checklist("wk-c1", "性能问题复核", "技术负责人", "validating", "derived", `从 ${WUKONG_SOURCE_NAME} 不推荐评论中抽取性能相关线索。`),
   checklist("wk-c2", "战斗体验拆解", "策划负责人", "assigned", "derived", "拆分 Boss 难度、判定、键鼠操作与首小时引导。"),
   checklist("wk-c3", "社区 FAQ 输出", "社区负责人", "processing", "mock", "内部内容发布状态为 Mock演示。"),
   checklist("wk-c4", "版本复盘摘要", "制作负责人", "pending", "mock", "需要未来接入真实版本与工单系统。"),
@@ -890,7 +925,7 @@ export const v4Projects: Record<V4ProjectId, V4ProjectConfig> = {
     theme: { accent: "#55C7A3", accentHover: "#6FE0BA", accentSoft: "rgba(85, 199, 163, 0.16)", accentBorder: "rgba(85, 199, 163, 0.34)", secondary: "#B99352", chartPrimary: "#55C7A3", chartSecondary: "#B99352", chartDanger: "#D94A3A", projectGlow: "rgba(85, 199, 163, 0.18)" },
     phaseOptions: wukongPhaseOptions,
     viewFocus: "玩家反馈、版本健康、问题分派、社区内容和复盘沉淀。",
-    boundaryNote: "已接入 V3 公开 Steam 评论样本；内部处理状态、负责人和截止时间为 Mock演示 / 未来接入。",
+    boundaryNote: `${WUKONG_SOURCE_BOUNDARY} ${WUKONG_METHOD_BOUNDARY} 内部处理状态、负责人和截止时间为 Mock演示 / 未来接入。`,
     disabledModules: {},
     kpis: wukongKpis,
     trends: fallbackWukongAnalytics.reviewTrend,
@@ -944,11 +979,17 @@ export const v4Projects: Record<V4ProjectId, V4ProjectConfig> = {
 
 export function createWukongDataSeed(dashboardData: DashboardViewData): V4WukongDataSeed {
   const reviews = dashboardData.allReviews.length ? dashboardData.allReviews : dashboardData.reviews;
-  const totalReviews = reviews.length || parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "total-reviews")?.value);
-  const recommendedReviews = reviews.filter((review) => review.recommendationGroup === "推荐" || review.sentiment === "positive").length || parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "positive-rate")?.change);
-  const notRecommendedReviews = Math.max(0, totalReviews - recommendedReviews) || parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "negative-reviews")?.value);
+  const aggregateTotalReviews = parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "total-reviews")?.value);
+  const aggregateRecommendedReviews = parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "positive-rate")?.change);
+  const aggregateNotRecommendedReviews = parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "negative-reviews")?.value);
+  const aggregateRecommendRate = parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "positive-rate")?.value);
+  const aggregateAvgPlaytimeHours = parseMetricValue(dashboardData.kpiMetrics.find((metric) => metric.id === "avg-playtime-hours")?.value);
+  const detailRecommendedReviews = reviews.filter((review) => review.recommendationGroup === "推荐" || review.sentiment === "positive").length;
+  const totalReviews = aggregateTotalReviews || reviews.length;
+  const recommendedReviews = aggregateRecommendedReviews || detailRecommendedReviews;
+  const notRecommendedReviews = aggregateNotRecommendedReviews || Math.max(0, totalReviews - recommendedReviews);
   const recommendRate = totalReviews ? (recommendedReviews / totalReviews) * 100 : 0;
-  const avgPlaytimeHours = reviews.length ? average(reviews.map((review) => review.playtimeHours)) : 0;
+  const avgPlaytimeHours = aggregateAvgPlaytimeHours || (reviews.length ? average(reviews.map((review) => review.playtimeHours)) : 0);
   const reviewTrend = buildReviewTrend(reviews);
   const topicDistribution = buildTopicDistribution(reviews);
   const issueDistribution = topicDistribution.map((item) => ({ ...item, value: item.secondary ?? 0, secondary: item.value, source: "derived" as const })).filter((item) => item.value > 0).sort((a, b) => b.value - a.value).slice(0, 6);
@@ -961,10 +1002,11 @@ export function createWukongDataSeed(dashboardData: DashboardViewData): V4Wukong
 
   return {
     updatedAt: dashboardData.updatedAt,
+    detailReviewCount: reviews.length,
     totalReviews,
     recommendedReviews,
     notRecommendedReviews,
-    recommendRate,
+    recommendRate: aggregateRecommendRate || recommendRate,
     avgPlaytimeHours,
     reviewTrend: reviewTrend.length ? reviewTrend : fallbackWukongAnalytics.reviewTrend,
     topicDistribution: topicDistribution.length ? topicDistribution : fallbackWukongAnalytics.topicDistribution,
@@ -983,7 +1025,7 @@ export function buildV4Projects(wukongSeed?: V4WukongDataSeed): Record<V4Project
   const wukong = v4Projects.wukong;
   const highIssues = wukongSeed.issues.filter((item) => item.severity === "high").length;
   const patchedKpis: V4Kpi[] = [
-    { ...wukong.kpis[0], value: formatNumber(wukongSeed.totalReviews), change: "V3 真实样本", sparkline: wukongSeed.reviewTrend.map((item) => item.solved + item.issues) },
+    { ...wukong.kpis[0], value: formatNumber(wukongSeed.totalReviews), change: "聚合统计样本", sparkline: wukongSeed.reviewTrend.map((item) => item.solved + item.issues) },
     { ...wukong.kpis[1], value: wukongSeed.recommendRate.toFixed(1) + "%", change: formatNumber(wukongSeed.recommendedReviews) + " 条推荐", sparkline: wukongSeed.reviewTrend.map((item) => item.momentum) },
     { ...wukong.kpis[2], value: formatNumber(wukongSeed.notRecommendedReviews), change: "进入问题池", sparkline: wukongSeed.reviewTrend.map((item) => item.issues) },
     { ...wukong.kpis[3], value: String(wukongSeed.issues.length), change: String(highIssues) + " 个高优先级", sparkline: wukongSeed.issueDistribution.map((item) => item.value) },
@@ -998,12 +1040,12 @@ export function buildV4Projects(wukongSeed?: V4WukongDataSeed): Record<V4Project
     ...v4Projects,
     wukong: {
       ...wukong,
-      boundaryNote: "已接入 V3 公开评论样本 " + formatNumber(wukongSeed.totalReviews) + " 条；内部状态、负责人和截止时间为 Mock演示 / 未来接入。",
+      boundaryNote: `${WUKONG_SOURCE_NAME}；平台 ${WUKONG_SOURCE_PLATFORM}；聚合统计覆盖 ${WUKONG_AGGREGATE_DATE_RANGE}，共 ${formatNumber(wukongSeed.totalReviews)} 条评论，推荐 ${formatNumber(wukongSeed.recommendedReviews)} / 不推荐 ${formatNumber(wukongSeed.notRecommendedReviews)}，推荐率 ${wukongSeed.recommendRate.toFixed(2)}%；可追溯明细样本 ${formatNumber(wukongSeed.detailReviewCount)} 条，覆盖 ${WUKONG_DETAIL_DATE_RANGE}。${WUKONG_METHOD_BOUNDARY} 内部状态、负责人和截止时间为 Mock演示 / 未来接入。`,
       kpis: patchedKpis,
       trends: wukongSeed.reviewTrend,
       analytics: { reviewTrend: wukongSeed.reviewTrend, topicDistribution: wukongSeed.topicDistribution, issueDistribution: wukongSeed.issueDistribution, sentimentDistribution: wukongSeed.sentimentDistribution, playtimeDistribution: wukongSeed.playtimeDistribution, quadrants: patchedQuadrants.length ? patchedQuadrants : wukongQuadrants, scatterPoints: wukongSeed.scatterPoints, qualityNotes: wukongQualityNotes },
       insights: [
-        { title: "推荐率 " + wukongSeed.recommendRate.toFixed(1) + "% ，当前高风险主题集中在" + topRisk, subtitle: "V3 样本显示" + topTopic + "评论量最高；建议先复核负向主题，再进入版本修复队列。", action: "进入问题与工单", tone: "amber", source: "derived", routeKey: "issues" },
+        { title: "推荐率 " + wukongSeed.recommendRate.toFixed(1) + "% ，当前高风险主题集中在" + topRisk, subtitle: `${WUKONG_SOURCE_NAME} 聚合统计显示 ${topTopic} 评论量最高；建议先复核负向主题，再进入版本修复队列。`, action: "进入问题与工单", tone: "amber", source: "derived", routeKey: "issues" },
         ...wukongInsights.slice(1),
       ],
       actions: patchedActions,
@@ -1081,7 +1123,7 @@ function buildScatterPoints(reviews: Review[]): V4ScatterPoint[] {
         ownerRole: ownerForTopic(topic),
         source: "real",
         action: actionForTopic(topic),
-        description: `${segment}中的${topic}样本聚合点，来自 V3 真实评论样本。`,
+        description: `${segment}中的${topic}样本聚合点，来自 ${WUKONG_SOURCE_NAME} 聚合统计和明细样本。`,
       };
     })
     .sort((a, b) => b.reviewCount - a.reviewCount)
@@ -1117,7 +1159,7 @@ function buildIssuesFromDistribution(items: V4DistributionPoint[]): V4Issue[] {
     const severity: V4Severity = negativeCount >= 500 || (item.rate ?? 100) < 65 ? "high" : negativeCount >= 100 ? "medium" : "low";
     const ownerRole = ownerForTopic(topic);
     const type = typeForTopic(topic);
-    const nextIssue = issue("#WK-" + String(index + 1).padStart(3, "0"), topic + "反馈需要结构化复核", severity, severity, index === 0 ? "validating" : index === 1 ? "assigned" : index === 2 ? "processing" : "watching", ownerRole, index < 2 ? String(index + 2) + " 小时前" : String(index) + " 天前", "derived", type, formatNumber(totalCount) + " 条相关评论，其中 " + formatNumber(negativeCount) + " 条进入负向复核线索。", actionForTopic(topic), "由 V3 评论样本的主题分布和推荐状态推导，需结合内部数据复核。", workflowForTopic(topic));
+    const nextIssue = issue("#WK-" + String(index + 1).padStart(3, "0"), topic + "反馈需要结构化复核", severity, severity, index === 0 ? "validating" : index === 1 ? "assigned" : index === 2 ? "processing" : "watching", ownerRole, index < 2 ? String(index + 2) + " 小时前" : String(index) + " 天前", "derived", type, formatNumber(totalCount) + " 条相关评论，其中 " + formatNumber(negativeCount) + " 条进入负向复核线索。", actionForTopic(topic), `由 ${WUKONG_SOURCE_NAME} 的主题分布和推荐状态推导，需结合内部数据复核。`, workflowForTopic(topic));
     return {
       ...nextIssue,
       quadrantId: quadrantForTopic(topic, severity),
@@ -1144,7 +1186,7 @@ function buildFeedbackItems(reviews: Review[]): V4FeedbackItem[] {
         recommendation: normalizeEvidenceRecommendation(review),
         playtimeHours: Number.isFinite(review.playtimeHours) ? Number(review.playtimeHours.toFixed(1)) : undefined,
         quadrantId,
-        dataBoundary: "V3 Steam 公开评论样本；用于反馈筛选和证据追溯，不直接推断销量、退款、留存或 ROI。",
+        dataBoundary: `${WUKONG_SOURCE_NAME} 明细样本；用于反馈筛选和证据追溯，不直接推断销量、退款、留存或 ROI。`,
         relatedActionId: actionIdForTopic(topic),
       };
     });
@@ -1170,7 +1212,7 @@ function buildReviewEvidence(reviews: Review[]): V4ReviewEvidence[] {
     playtimeHours: Number.isFinite(review.playtimeHours) ? Number(review.playtimeHours.toFixed(1)) : undefined,
     createdAt: review.createdAt || undefined,
     source: "real",
-    dataBoundary: "V3 Steam 公开评论样本；仅用于问题发现、证据追溯和方向性复核，不能直接推断销量、退款、留存或 ROI。",
+    dataBoundary: `${WUKONG_SOURCE_NAME} 明细样本 ${formatNumber(WUKONG_DETAIL_REVIEW_COUNT)} 条；用于问题发现、证据追溯和方向性复核，不能直接推断销量、退款、留存或 ROI。`,
   }));
 }
 

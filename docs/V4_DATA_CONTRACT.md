@@ -1,8 +1,18 @@
 # V4 Data Contract
 
-## V3 Source Inventory
+## Source Inventory
 
-V3 capabilities that must enter V4:
+Wukong source data used in V4:
+
+- Original source: 阿里云天池 `Black Myth: Wukong Steam launch review dataset`.
+- Platform: Steam.
+- Aggregate statistics: 15,869 reviews covering 2024-08-19 to 2024-08-21.
+- Aggregate recommendation status: 13,285 recommended reviews, 2,584 not recommended reviews, 83.72% recommend rate.
+- Aggregate playtime statistics: 9.76h average, 9.3h median, 127.2h max.
+- Traceable detail sample: 2,500 review rows covering 2024-08-20 to 2024-08-21.
+- Detail fields: `review_id`, `user_id`, `platform`, `game`, `published_date`, `recommendation`, `is_recommended`, `playtime_hours`, `user_segment`, `content_clean`, `topic`, `sentiment`, `sentiment_score`, `attention_score`, `urgency`, `suggested_action`.
+
+V3 capabilities that must remain visible in V4:
 
 - Steam review sample and direct statistics.
 - Recommendation status and sentiment.
@@ -81,7 +91,7 @@ If Wukong has no single raw comment for a derived item, use a method-level evide
 
 ## Wukong Boundary
 
-Wukong may use real V3 Steam review samples, derived analytics, and public sales/Steam milestone references. Review data cannot be used to infer sales, refund, retention, or ROI.
+Wukong may use the 阿里云天池 Steam review aggregate statistics, the 2,500-row traceable detail sample, derived analytics, and public sales/Steam milestone references. Review data is used for player feedback discovery, evidence tracing, and directional review only; it cannot be used to infer sales, refund, retention, ROI, or all-player sentiment.
 
 ## Zhongkui Boundary
 

@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import {
   buildV4Projects,
+  v4WukongSampleProvenance,
   v4LegendItems,
   v4NavItems,
   v4ProjectOptions,
@@ -123,6 +124,28 @@ export function V4CommandHub({ wukongSeed }: V4CommandHubProps) {
     setActiveView(view);
   };
 
+  const selectIssueWithRelatedAction = (issueId?: string) => {
+    if (!issueId) return;
+    const issue = project.issues.find((item) => item.id === issueId);
+    if (!issue) return;
+    setSelectedIssue(issue.id);
+    const relatedAction = project.actions.find((item) =>
+      item.id === issue.relatedActionId ||
+      item.relatedIssueId === issue.id ||
+      item.sourceIssueId === issue.id,
+    );
+    if (relatedAction) setSelectedAction(relatedAction.id);
+  };
+
+  const handleIssueOpen = (issueId?: string) => {
+    selectIssueWithRelatedAction(issueId);
+    goToView("issues");
+  };
+
+  const handleIssueSelect = (issueId: string) => {
+    selectIssueWithRelatedAction(issueId);
+  };
+
   const handleRoleViewChange = (nextRoleView: string) => {
     setRoleView(nextRoleView);
     const roleOwner = project.owners.find((owner) => owner.id === nextRoleView);
@@ -146,7 +169,16 @@ export function V4CommandHub({ wukongSeed }: V4CommandHubProps) {
   };
 
   const handleActionOpen = (actionId?: string) => {
-    if (actionId) setSelectedAction(actionId);
+    if (actionId) {
+      setSelectedAction(actionId);
+      const action = project.actions.find((item) => item.id === actionId);
+      const relatedIssue = action ? project.issues.find((item) =>
+        item.id === action.relatedIssueId ||
+        item.id === action.sourceIssueId ||
+        item.relatedActionId === action.id,
+      ) : undefined;
+      if (relatedIssue) setSelectedIssue(relatedIssue.id);
+    }
     goToView("issues");
   };
 
@@ -195,6 +227,10 @@ export function V4CommandHub({ wukongSeed }: V4CommandHubProps) {
             const route = resolveKpiRoute(kpi.key, project);
             if (project.disabledModules[route]) return;
             setSelectedKpi(kpi.key);
+            if (route === "issues") {
+              handleIssueOpen(buildProjectOverviewFocus(project).riskIssueId);
+              return;
+            }
             goToView(route);
           }} />
         ) : null}
@@ -210,9 +246,10 @@ export function V4CommandHub({ wukongSeed }: V4CommandHubProps) {
             activeRoleOwner={selectedRoleOwner}
             selectedSegment={selectedSegment}
             onViewChange={goToView}
+            onIssueOpen={handleIssueOpen}
             onSegmentOpen={handleSegmentOpen}
             onTimelineSelect={setSelectedTimeline}
-            onIssueSelect={setSelectedIssue}
+            onIssueSelect={handleIssueSelect}
             onOwnerSelect={setSelectedOwner}
             onActionOpen={handleActionOpen}
           />
@@ -226,10 +263,11 @@ export function V4CommandHub({ wukongSeed }: V4CommandHubProps) {
             activeRoleOwner={selectedRoleOwner}
             selectedSegment={selectedSegment}
             onViewChange={goToView}
+            onIssueOpen={handleIssueOpen}
             onActionOpen={handleActionOpen}
             onSegmentOpen={handleSegmentOpen}
             onSegmentSelect={setSelectedSegment}
-            onIssueSelect={setSelectedIssue}
+            onIssueSelect={handleIssueSelect}
             onOwnerSelect={setSelectedOwner}
             onTimelineSelect={setSelectedTimeline}
           />
@@ -267,7 +305,7 @@ function Sidebar({ project, activeView, onSelect }: { project: V4ProjectConfig; 
       </nav>
       <div className="v4-sidebar-footer">
         <StatusChip tone={project.id === "wukong" ? "jade" : "red"}>{project.phaseCn}</StatusChip>
-        <p>{project.boundaryNote}</p>
+        <p title={project.boundaryNote}>{project.boundaryNote}</p>
       </div>
     </aside>
   );
@@ -319,12 +357,12 @@ function KpiRow({ project, selectedKpi, onSelect }: { project: V4ProjectConfig; 
   );
 }
 
-function DashboardGrid({ project, timeRange, selectedTimeline, selectedIssue, selectedOwner, selectedIssueItem, selectedOwnerItem, activeRoleOwner, selectedSegment, onViewChange, onActionOpen, onSegmentOpen, onTimelineSelect, onIssueSelect, onOwnerSelect }: { project: V4ProjectConfig; timeRange: string; selectedTimeline: string; selectedIssue: string; selectedOwner: string; selectedIssueItem: V4Issue; selectedOwnerItem: V4Owner; activeRoleOwner?: V4Owner; selectedSegment: "全部" | V4PlayerSegmentId; onViewChange: (view: V4NavKey) => void; onActionOpen: (actionId?: string) => void; onSegmentOpen: (segment: V4PlayerSegmentId, target?: V4NavKey) => void; onTimelineSelect: (id: string) => void; onIssueSelect: (id: string) => void; onOwnerSelect: (id: string) => void }) {
+function DashboardGrid({ project, timeRange, selectedTimeline, selectedIssue, selectedOwner, selectedIssueItem, selectedOwnerItem, activeRoleOwner, selectedSegment, onViewChange, onIssueOpen, onActionOpen, onSegmentOpen, onTimelineSelect, onIssueSelect, onOwnerSelect }: { project: V4ProjectConfig; timeRange: string; selectedTimeline: string; selectedIssue: string; selectedOwner: string; selectedIssueItem: V4Issue; selectedOwnerItem: V4Owner; activeRoleOwner?: V4Owner; selectedSegment: "全部" | V4PlayerSegmentId; onViewChange: (view: V4NavKey) => void; onIssueOpen: (issueId?: string) => void; onActionOpen: (actionId?: string) => void; onSegmentOpen: (segment: V4PlayerSegmentId, target?: V4NavKey) => void; onTimelineSelect: (id: string) => void; onIssueSelect: (id: string) => void; onOwnerSelect: (id: string) => void }) {
   return (
     <section className="v4-dashboard-grid" aria-label="Dashboard Grid">
-      <InsightsPanel project={project} timeRange={timeRange} onOpen={onViewChange} />
+      <InsightsPanel project={project} timeRange={timeRange} onOpen={onViewChange} onIssueOpen={onIssueOpen} />
       <ExternalSignalsPanel project={project} onOpen={onViewChange} />
-      <ProjectOverviewPanel project={project} selected={false} onOpen={(view = "project") => onViewChange(view)} />
+      <ProjectOverviewPanel project={project} selected={false} onOpen={(view = "project") => onViewChange(view)} onIssueOpen={onIssueOpen} />
       <TimelinePanel project={project} selectedId={selectedTimeline} onSelect={onTimelineSelect} onOpen={() => onViewChange("release")} />
       <IssuesPanel project={project} selectedId={selectedIssue} selectedIssue={selectedIssueItem} activeRoleOwner={activeRoleOwner} onSelect={onIssueSelect} onOpen={() => onViewChange("issues")} />
       <DecisionSummaryPanel project={project} activeRoleOwner={activeRoleOwner} onOpen={onViewChange} onActionOpen={onActionOpen} />
@@ -336,10 +374,11 @@ function DashboardGrid({ project, timeRange, selectedTimeline, selectedIssue, se
   );
 }
 
-function InsightsPanel({ project, timeRange, onOpen }: { project: V4ProjectConfig; timeRange: string; onOpen: (view: V4NavKey) => void }) {
+function InsightsPanel({ project, timeRange, onOpen, onIssueOpen }: { project: V4ProjectConfig; timeRange: string; onOpen: (view: V4NavKey) => void; onIssueOpen: (issueId?: string) => void }) {
   const lineName = project.id === "wukong" ? "推荐率" : "项目动能";
   const issueName = project.id === "wukong" ? "负向线索" : "风险信号";
   const solvedName = project.id === "wukong" ? "推荐评论" : "已处理";
+  const focus = buildProjectOverviewFocus(project);
   return (
     <GlassCard className="v4-panel v4-insights-panel" interactive tone="cyan">
       <PanelHeader eyebrow="Momentum Trend" title="趋势洞察" action="数据分析" onAction={() => onOpen("analytics")} chips={<StatusChip source={project.lifecycle === "launched" ? "derived" : "mock"}>{timeRangeLabel(timeRange)}</StatusChip>} />
@@ -362,7 +401,7 @@ function InsightsPanel({ project, timeRange, onOpen }: { project: V4ProjectConfi
       </div>
       <div className="v4-panel-list">
         {project.insights.map((insight) => (
-          <button key={insight.title} type="button" className={cn("v4-insight-row", `v4-tone-${insight.tone}`)} onClick={() => onOpen(insight.routeKey)}>
+          <button key={insight.title} type="button" className={cn("v4-insight-row", `v4-tone-${insight.tone}`)} onClick={() => insight.routeKey === "issues" ? onIssueOpen(focus.riskIssueId) : onOpen(insight.routeKey)}>
             <span className="v4-insight-copy"><strong>{insight.title}</strong><small>{insight.subtitle}</small></span>
             <span className="v4-insight-action"><StatusChip source={insight.source}>{insight.action}</StatusChip></span>
           </button>
@@ -437,10 +476,18 @@ function QuadrantSummaryPanel({ project, selectedSegment, onOpen, onSegmentOpen 
       <PlayerStrategyQuadrant project={project} variant="summary" selectedSegment={selectedSegment} onSegmentSelect={() => undefined} onSegmentOpen={onSegmentOpen} />
     </GlassCard>
   );
-}function ProjectOverviewPanel({ project, selected, onOpen }: { project: V4ProjectConfig; selected?: boolean; onOpen: (view?: V4NavKey) => void }) {
+}
+
+function ProjectOverviewPanel({ project, selected, onOpen, onIssueOpen }: { project: V4ProjectConfig; selected?: boolean; onOpen: (view?: V4NavKey) => void; onIssueOpen?: (issueId?: string) => void }) {
   const overviewKpis = buildOverviewKpis(project);
-  const risk = project.issues[0]?.title ?? "暂无高风险项";
-  const opportunity = project.signals.find((item) => item.sentiment === "positive")?.title ?? project.insights[0]?.title;
+  const focus = buildProjectOverviewFocus(project);
+  const openRiskFocus = () => {
+    if (focus.riskIssueId && onIssueOpen) {
+      onIssueOpen(focus.riskIssueId);
+      return;
+    }
+    onOpen(focus.riskRoute);
+  };
   return (
     <article className={cn("v4-project-overview", selected && "is-selected")}>
       <Image src={project.overviewImage} alt="" aria-hidden fill priority sizes="(max-width: 900px) 100vw, 48vw" className="v4-project-image" />
@@ -469,8 +516,8 @@ function QuadrantSummaryPanel({ project, selectedSegment, onOpen, onSegmentOpen 
           </span>
         </span>
         <span className="v4-project-focus-grid">
-          <button type="button" onClick={() => onOpen("issues")}><small>核心风险</small><strong>{risk}</strong></button>
-          <button type="button" onClick={() => onOpen("signals")}><small>核心机会</small><strong>{opportunity}</strong></button>
+          <button type="button" className={cn("v4-tone-red", "v4-project-focus-risk")} onClick={openRiskFocus} title={focus.riskTitle}><small>核心风险</small><strong>{focus.riskTitle}</strong></button>
+          <button type="button" className={cn("v4-tone-gold", "v4-project-focus-opportunity")} onClick={() => onOpen(focus.opportunityRoute)} title={focus.opportunityTitle}><small>核心机会</small><strong>{focus.opportunityTitle}</strong></button>
         </span>
         <span className="v4-project-status-row">
           <StatusChip source={project.lifecycle === "launched" ? "real" : "mock"} />
@@ -567,7 +614,7 @@ function WorkflowHub({ project, activeRoleOwner, onOpen }: { project: V4ProjectC
   );
 }
 
-function WorkspacePage({ activeView, project, selectedIssue, selectedOwner, selectedActionId, activeRoleOwner, selectedSegment, onViewChange, onActionOpen, onSegmentOpen, onSegmentSelect, onIssueSelect, onOwnerSelect, onTimelineSelect }: { activeView: V4NavKey; project: V4ProjectConfig; selectedIssue: V4Issue; selectedOwner: V4Owner; selectedActionId: string; activeRoleOwner?: V4Owner; selectedSegment: "全部" | V4PlayerSegmentId; onViewChange: (view: V4NavKey) => void; onActionOpen: (actionId?: string) => void; onSegmentOpen: (segment: V4PlayerSegmentId, target?: V4NavKey) => void; onSegmentSelect: (segment: "全部" | V4PlayerSegmentId) => void; onIssueSelect: (id: string) => void; onOwnerSelect: (id: string) => void; onTimelineSelect: (id: string) => void }) {
+function WorkspacePage({ activeView, project, selectedIssue, selectedOwner, selectedActionId, activeRoleOwner, selectedSegment, onViewChange, onIssueOpen, onActionOpen, onSegmentOpen, onSegmentSelect, onIssueSelect, onOwnerSelect, onTimelineSelect }: { activeView: V4NavKey; project: V4ProjectConfig; selectedIssue: V4Issue; selectedOwner: V4Owner; selectedActionId: string; activeRoleOwner?: V4Owner; selectedSegment: "全部" | V4PlayerSegmentId; onViewChange: (view: V4NavKey) => void; onIssueOpen: (issueId?: string) => void; onActionOpen: (actionId?: string) => void; onSegmentOpen: (segment: V4PlayerSegmentId, target?: V4NavKey) => void; onSegmentSelect: (segment: "全部" | V4PlayerSegmentId) => void; onIssueSelect: (id: string) => void; onOwnerSelect: (id: string) => void; onTimelineSelect: (id: string) => void }) {
   const meta = workspaceMeta(activeView, project);
   const feedbackDisabled = activeView === "feedback" && project.disabledModules.feedback;
   return (
@@ -586,7 +633,7 @@ function WorkspacePage({ activeView, project, selectedIssue, selectedOwner, sele
         </div>
         <button type="button" onClick={() => onViewChange("dashboard")}><V4Icon name="layout" className="v4-icon" />返回项目总览</button>
       </div>
-      {activeView === "project" ? <ProjectWorkspace project={project} onOpen={onViewChange} onActionOpen={onActionOpen} /> : null}
+      {activeView === "project" ? <ProjectWorkspace project={project} onOpen={onViewChange} onIssueOpen={onIssueOpen} onActionOpen={onActionOpen} /> : null}
       {activeView === "analytics" ? <AnalyticsWorkspace project={project} selectedSegment={selectedSegment} onOpen={onViewChange} onSegmentOpen={onSegmentOpen} onSegmentSelect={onSegmentSelect} /> : null}
       {activeView === "issues" ? <IssueWorkspace project={project} selectedIssue={selectedIssue} selectedActionId={selectedActionId} activeRoleOwner={activeRoleOwner} selectedSegment={selectedSegment} onIssueSelect={onIssueSelect} onOpen={onViewChange} onActionOpen={onActionOpen} /> : null}
       {activeView === "actions" ? <IssueWorkspace project={project} selectedIssue={selectedIssue} selectedActionId={selectedActionId} activeRoleOwner={activeRoleOwner} selectedSegment={selectedSegment} onIssueSelect={onIssueSelect} onOpen={onViewChange} onActionOpen={onActionOpen} /> : null}
@@ -601,18 +648,19 @@ function WorkspacePage({ activeView, project, selectedIssue, selectedOwner, sele
   );
 }
 
-function ProjectWorkspace({ project, onOpen, onActionOpen }: { project: V4ProjectConfig; onOpen: (view: V4NavKey) => void; onActionOpen: (actionId?: string) => void }) {
+function ProjectWorkspace({ project, onOpen, onIssueOpen, onActionOpen }: { project: V4ProjectConfig; onOpen: (view: V4NavKey) => void; onIssueOpen: (issueId?: string) => void; onActionOpen: (actionId?: string) => void }) {
   const overviewKpis = buildOverviewKpis(project);
   const activeActions = project.actions.slice(0, 3);
   const timelineItems = project.timeline.slice(0, 4);
+  const focus = buildProjectOverviewFocus(project);
   return (
     <div className="v4-workspace-grid v4-workspace-grid-wide v4-project-workspace-grid">
-      <ProjectOverviewPanel project={project} selected onOpen={(view = "project") => onOpen(view)} />
+      <ProjectOverviewPanel project={project} selected onOpen={(view = "project") => onOpen(view)} onIssueOpen={onIssueOpen} />
       <GlassCard className="v4-workspace-card" tone="gold">
         <PanelHeader eyebrow="Project Status" title="项目状态" chips={<TagChip tag={getV4Tag("projectStage", project.lifecycle)} />} />
         <div className="v4-project-status-grid">
           {overviewKpis.map((item) => (
-            <button key={item.title} type="button" className={cn("v4-project-status-tile", `v4-tone-${item.tone}`)} onClick={() => onOpen(item.title.includes("问题") || item.title.includes("风险") ? "issues" : item.title.includes("信号") ? "signals" : "analytics")}>
+            <button key={item.title} type="button" className={cn("v4-project-status-tile", `v4-tone-${item.tone}`)} onClick={() => item.title.includes("问题") || item.title.includes("风险") ? onIssueOpen(focus.riskIssueId) : onOpen(item.title.includes("信号") ? "signals" : "analytics")}>
               <small>{item.title}</small>
               <strong>{item.value}</strong>
               <em>{item.caption}</em>
@@ -1007,7 +1055,7 @@ function getMarketingMetrics(project: V4ProjectConfig): MarketingMetric[] {
       { title: "公开销量锚点", value: "1000 万+", detail: "Game Science 官方公告经媒体转述：发售三日全平台销量超过 1000 万份。", tone: "gold", source: "public", sourceLabel: "公开参考" },
       { title: "两周销量参考", value: "1800 万+", detail: "Bloomberg 采访 Hero Games 投资人披露的两周销量量级，仅作外部参考。", tone: "gold", source: "public", sourceLabel: "公开参考" },
       { title: "Steam 峰值在线", value: "241.6 万", detail: "SteamDB 记录的 Steam 同时在线峰值，用于热度锚点。", tone: "jade", source: "public", sourceLabel: "公开参考" },
-      { title: "评论样本", value: project.kpis.find((item) => item.key === "sample")?.value ?? "--", detail: "V3 已接入 Steam 公开评论样本，用于玩家反馈分析。", tone: "cyan", source: "real", sourceLabel: "真实样本" },
+      { title: "评论样本", value: project.kpis.find((item) => item.key === "sample")?.value ?? "--", detail: `${v4WukongSampleProvenance.sourceName}；聚合统计 ${v4WukongSampleProvenance.aggregateReviewCount.toLocaleString("zh-CN")} 条，明细追溯样本 ${v4WukongSampleProvenance.detailReviewCount.toLocaleString("zh-CN")} 条，用于玩家反馈分析。`, tone: "cyan", source: "real", sourceLabel: "真实样本" },
       { title: "愿望单 / 投放", value: "待接入", detail: "需要 Steamworks、广告平台、渠道台账和内部营销系统接入。", tone: "slate", source: "future", sourceLabel: "未来接入" },
     ];
   }
@@ -1133,7 +1181,7 @@ function getPublishingContentSections(project: V4ProjectConfig, contentActions: 
   const faqSupplements: Array<{ title: string; detail: string; source: V4SourceType }> = project.id === "wukong"
     ? [
       { title: "性能与配置 FAQ", detail: "Mock：把最低配置、推荐配置、补丁验证状态和常见崩溃排查整理成客服与社区可复用口径。", source: "mock" },
-      { title: "退款/购买预期边界", detail: "V3 评论只能说明样本反馈，FAQ 中不能推断退款、销量或留存影响。", source: "derived" },
+      { title: "退款/购买预期边界", detail: `${v4WukongSampleProvenance.sourceName} 评论只能说明样本反馈，FAQ 中不能推断退款、销量或留存影响。`, source: "derived" },
       { title: "平台版本差异说明", detail: "未来接入 Steamworks、主机平台构建和客服工单后补充版本差异。", source: "future" },
     ]
     : [
@@ -1144,7 +1192,7 @@ function getPublishingContentSections(project: V4ProjectConfig, contentActions: 
   const kolSupplements: Array<{ title: string; detail: string; source: V4SourceType }> = [
     { title: "核心玩家长视频选题", detail: "Mock：适合做 Boss 攻略、战斗系统复盘、音乐美术解析和版本变化观察。", source: "mock" },
     { title: "海外创作者素材包", detail: "未来接入 KOL 台账、地区渠道、授权素材和投放排期。", source: "future" },
-    { title: "社区高赞主题复用", detail: "基于公开社区热点和 V3 正向主题筛选内容角度，发布前需人工复核。", source: project.id === "wukong" ? "derived" : "mock" },
+    { title: "社区高赞主题复用", detail: `基于公开社区热点和 ${v4WukongSampleProvenance.sourceName} 正向主题筛选内容角度，发布前需人工复核。`, source: project.id === "wukong" ? "derived" : "mock" },
   ];
   const mediaSupplements: Array<{ title: string; detail: string; source: V4SourceType }> = [
     { title: "媒体评测问答包", detail: "Mock：准备核心卖点、可引用素材、禁用说法、技术边界和采访负责人。", source: "mock" },
@@ -1288,7 +1336,7 @@ function buildRaciScenarios(project: V4ProjectConfig): RaciScenario[] {
       source: "derived",
       roles: { 制作负责人: "A", 技术负责人: "R", 数据负责人: "C", 策划负责人: "C", 社区负责人: "I", 发行负责人: "I" },
       steps: [
-        { label: "证据聚合", role: "数据负责人", detail: "从 V3 评论样本和主题分布提取性能线索。", tone: "jade" },
+        { label: "证据聚合", role: "数据负责人", detail: `从 ${v4WukongSampleProvenance.sourceName} 明细样本和主题分布提取性能线索。`, tone: "jade" },
         { label: "技术复核", role: "技术负责人", detail: "验证配置、帧率、崩溃和补丁反馈边界。", tone: "cyan" },
         { label: "优先级确认", role: "制作负责人", detail: "确定是否进入补丁验证和版本复盘。", tone: "gold" },
         { label: "对外口径", role: "社区 / 发行", detail: "生成 FAQ、公告边界和后续观察点。", tone: "purple" },
@@ -1395,7 +1443,9 @@ function getDataAssetSections(project: V4ProjectConfig): Array<{ eyebrow: string
       title: "Data Catalog",
       tone: "cyan",
       items: [
-        { title: "Steam 公开评论样本", detail: project.id === "wukong" ? "已接入 V3 评论样本、主题、推荐状态、时长分布和评论摘录。" : "预发行项目不可复用悟空评论样本。", source: project.id === "wukong" ? "real" : "future" },
+        { title: "原始数据源", detail: project.id === "wukong" ? `${v4WukongSampleProvenance.sourceName}；平台 ${v4WukongSampleProvenance.platform}；聚合统计覆盖 ${v4WukongSampleProvenance.aggregateDateRange}。` : "预发行项目不可复用悟空评论样本。", source: project.id === "wukong" ? "real" : "future" },
+        { title: "聚合统计样本", detail: project.id === "wukong" ? `${v4WukongSampleProvenance.aggregateReviewCount.toLocaleString("zh-CN")} 条评论；推荐 ${v4WukongSampleProvenance.recommendedCount.toLocaleString("zh-CN")}，不推荐 ${v4WukongSampleProvenance.notRecommendedCount.toLocaleString("zh-CN")}，推荐率 ${v4WukongSampleProvenance.recommendRate.toFixed(2)}%；平均时长 ${v4WukongSampleProvenance.avgPlaytime}h，中位 ${v4WukongSampleProvenance.medianPlaytime}h，最大 ${v4WukongSampleProvenance.maxPlaytime}h。` : "钟馗预发行阶段无上线后评论聚合统计。", source: project.id === "wukong" ? "real" : "future" },
+        { title: "可追溯明细样本", detail: project.id === "wukong" ? `${v4WukongSampleProvenance.detailReviewCount.toLocaleString("zh-CN")} 条明细评论，覆盖 ${v4WukongSampleProvenance.detailDateRange}；字段：${v4WukongSampleProvenance.fields}。用户字段仅用于样本统计和去重，不在 UI 暴露用户链接或敏感账号。` : "钟馗需未来接入试玩反馈、媒体试玩、社区问卷或正式上线评论后启用。", source: project.id === "wukong" ? "real" : "future" },
         { title: "External Signal Radar", detail: "外部信号、行业新闻、平台活动、KOL / 社区热点用于环境扫描，不替代内部业务结论。", source: project.id === "wukong" ? "public" : "future" },
         { title: "ActionTicket 数据契约", detail: "每张工单保留 sourceIssueId、sourceInsightId、评论/证据摘录、Owner、状态、下一步和关联路由。", source: "derived" },
       ],
@@ -1628,7 +1678,7 @@ function RelatedActionTickets({ actions, selectedActionId, onSelect }: { actions
 function ActionDetail({ item, onOpen }: { item: V4ActionItem; onOpen: (view: V4NavKey) => void }) {
   const routeKey = routeForWorkflow(item.workflowId);
   const sourceLabel = v4TagLabels.source[item.sourceType];
-  const sourceKind = item.sourceType === "real" ? "真实评论证据" : item.sourceType === "derived" ? "V3 派生证据" : item.sourceType === "mock" ? "Mock 演示证据" : item.sourceType === "future" ? "未来接入占位" : "公开参考信号";
+  const sourceKind = item.sourceType === "real" ? "真实评论证据" : item.sourceType === "derived" ? "Steam 样本派生证据" : item.sourceType === "mock" ? "Mock 演示证据" : item.sourceType === "future" ? "未来接入占位" : "公开参考信号";
   const reviewMeta = [
     item.sourceCommentId ? `评论 ID：${item.sourceCommentId}` : undefined,
     item.sourceReviewMeta.recommendation ? `推荐状态：${item.sourceReviewMeta.recommendation}` : undefined,
@@ -1980,7 +2030,9 @@ function FeedbackWorkspace({ project, selectedSegment, onOpen, onSegmentOpen, on
       </GlassCard>
     </div>
   );
-}function DisabledFeedback({ project }: { project: V4ProjectConfig }) {
+}
+
+function DisabledFeedback({ project }: { project: V4ProjectConfig }) {
   return (
     <GlassCard className="v4-disabled-workspace" tone="disabled" disabled>
       <div><V4Icon name="message" className="v4-icon" /><h3>玩家反馈不可用</h3><p>{project.disabledModules.feedback}</p></div>
@@ -2227,7 +2279,7 @@ function SettingsWorkspace({ project }: { project: V4ProjectConfig }) {
       <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="amber">
         <PanelHeader eyebrow="Boundary" title="真实 / 推导 / Mock 边界" />
         <p className="v4-workspace-note">{project.boundaryNote}</p>
-        <p className="v4-workspace-note">真实样本用于评论和公开参考；分析推导用于方向性判断；Mock演示用于内部流程结构；未来接入需要连接项目管理、客服、媒体、KOL、构建、营销和数据 API。</p>
+        <p className="v4-workspace-note">悟空真实样本来自 {v4WukongSampleProvenance.sourceName}：聚合统计 {v4WukongSampleProvenance.aggregateReviewCount.toLocaleString("zh-CN")} 条，可追溯明细 {v4WukongSampleProvenance.detailReviewCount.toLocaleString("zh-CN")} 条；分析推导用于方向性判断；Mock演示用于内部流程结构；未来接入需要连接项目管理、客服、媒体、KOL、构建、营销和数据 API。</p>
       </GlassCard>
     </div>
   );
@@ -2334,7 +2386,7 @@ function workspaceMeta(activeView: V4NavKey, project: V4ProjectConfig) {
   const map: Record<V4NavKey, { eyebrow: string; title: string; description: string }> = {
     dashboard: { eyebrow: "Project Overview", title: "项目总览", description: "当前项目 KPI、洞察、信号、问题和工作流入口。" },
     project: { eyebrow: "Project Overview", title: "项目概览", description: "项目基础信息、生命周期、关键 KPI、核心风险与机会。" },
-    analytics: { eyebrow: "Data Analytics", title: "数据分析", description: project.id === "wukong" ? "整合公开营销数据、销量锚点、V3 评论样本、趋势、主题、问题和情绪分布。" : "展示预发行外部热度、内容准备、风险类型和未来接入说明。" },
+    analytics: { eyebrow: "Data Analytics", title: "数据分析", description: project.id === "wukong" ? `整合公开营销数据、销量锚点、${v4WukongSampleProvenance.sourceName}、趋势、主题、问题和情绪分布。` : "展示预发行外部热度、内容准备、风险类型和未来接入说明。" },
     issues: { eyebrow: "Issue & Ticket Hub", title: "问题与工单中心", description: "把问题识别、证据、优先级、负责人、行动工单、状态和复盘放在同一工作台。" },
     actions: { eyebrow: "Issue & Ticket Hub", title: "问题与工单中心", description: "行动工单已并入问题与工单中心，保留来源洞察、证据、Owner、状态、截止时间和复盘。" },
     release: { eyebrow: "Timeline & Review", title: "版本时间线与复盘", description: "项目时间线、构建健康、发布检查清单、进入下版本问题和复盘输出。" },
@@ -2465,6 +2517,42 @@ function buildOverviewKpis(project: V4ProjectConfig) {
     { title: "文化风险", value: String(project.issues.filter((item) => item.severity === "high").length), caption: "待复核", tone: "amber" as const, routeKey: "issues" as const },
     { title: "外部信号", value: String(project.signals.length), caption: "预发行扫描", tone: "purple" as const, routeKey: "signals" as const },
   ];
+}
+
+type ProjectOverviewFocus = {
+  riskTitle: string;
+  riskRoute: V4NavKey;
+  riskIssueId?: string;
+  opportunityTitle: string;
+  opportunityRoute: V4NavKey;
+};
+
+const overviewSeverityRank: Record<V4Severity, number> = { high: 3, medium: 2, low: 1 };
+const overviewPriorityRank: Record<V4Priority, number> = { high: 3, medium: 2, low: 1 };
+
+function buildProjectOverviewFocus(project: V4ProjectConfig): ProjectOverviewFocus {
+  const riskIssue = [...project.issues]
+    .filter((issue) => !isOtherFeedbackIssue(issue))
+    .sort((a, b) => overviewIssueRiskScore(b) - overviewIssueRiskScore(a))[0];
+  const riskReport = project.reports.find((item) => item.kind === "risk");
+  const opportunityReport = project.reports.find((item) => item.kind === "opportunity");
+  const positiveSignal = project.signals.find((item) => item.sentiment === "positive");
+
+  return {
+    riskTitle: riskIssue?.title ?? riskReport?.summary ?? riskReport?.title ?? "暂无高风险项",
+    riskRoute: riskIssue ? "issues" : riskReport ? "report" : "dashboard",
+    riskIssueId: riskIssue?.id,
+    opportunityTitle: opportunityReport?.summary ?? opportunityReport?.title ?? positiveSignal?.title ?? project.insights[0]?.title ?? "暂无核心机会",
+    opportunityRoute: opportunityReport ? "report" : positiveSignal ? "signals" : "dashboard",
+  };
+}
+
+function overviewIssueRiskScore(issue: V4Issue) {
+  return overviewSeverityRank[issue.severity] * 10 + overviewPriorityRank[issue.priority];
+}
+
+function isOtherFeedbackIssue(issue: V4Issue) {
+  return /其他反馈/.test([issue.title, issue.type, issue.evidence, issue.action, issue.detail].join(" "));
 }
 
 function kpiIcon(key: string) {
