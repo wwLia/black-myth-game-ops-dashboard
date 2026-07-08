@@ -1,8 +1,8 @@
 # Black Myth Game Ops Dashboard
 
-Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公开评论样本构建的玩家反馈分析与运营决策支持原型。
+Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公开评论样本构建，并以《黑神话：钟馗》预发行 Mock / Future Integration 工作流作为示意的游戏公司内部数据中台 Demo。
 
-项目对评论文本、推荐状态和游戏时长进行清洗、结构化与规则分析，并通过核心指标、玩家分层、主题分布、情绪判断、决策四象限和跨团队反馈池，帮助使用者从大量玩家反馈中识别口碑风险、深度体验问题与内容传播机会。
+项目对评论文本、推荐状态、游戏时长、外部信号、问题工单、团队责任、商务内容和版本复盘进行结构化组织，帮助使用者从大量玩家反馈和外部环境信号中识别口碑风险、深度体验问题、内容传播机会和跨团队行动优先级。
 
 该项目属于独立研究与产品原型，不代表游戏开发商、发行商、Valve 或 SteamDB 的官方系统、内部数据或业务结论。
 
@@ -15,10 +15,12 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 
 ## Online Versions
 
-- V1 在线地址：`[V1_DEMO_URL](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/)`
-- V2 在线地址：[https://black-myth-game-ops-dashboard-5myh.vercel.app/](https://black-myth-game-ops-dashboard-5myh.vercel.app/)
-- V3 历史主线：`main` · Command Hub
-- V4 当前版本：`v4` · Enterprise Data Hub Demo
+| Version | Status | Branch / Tag | Online / GitHub |
+| --- | --- | --- | --- |
+| V1 · Player Feedback Analytics | Historical demo | `demo-v1-original` / `v1.0-original` | [V1 Demo](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/) |
+| V2 · Publishing Decision Support | Historical demo | `v2-decision-support` / `v2-before-command-center` | [V2 Demo](https://black-myth-game-ops-dashboard-5myh.vercel.app/) |
+| V3 · Command Hub | Historical mainline | `main` / `v3-command-hub` | [GitHub main](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/main) |
+| V4 · Enterprise Data Hub Demo | Current version | `v4` | [V4 Demo](https://black-myth-game-ops-dashboard-v4.vercel.app/) · [GitHub v4](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/v4) |
 
 ## Demo Versions
 
@@ -28,7 +30,7 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 
 - Branch：`demo-v1-original`
 - Tag：`v1.0-original`
-- 在线体验地址：`[V1_DEMO_URL](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/)`
+- 在线体验地址：[V1 Demo](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/)
 - 核心模块：KPI 总览、全局筛选、用户时长分层、主题分布、游戏时长与情绪散点、评论反馈列表。
 
 ### V2 · Publishing Decision Support
@@ -55,6 +57,8 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 定位：在保留 V3 玩家反馈分析、问题工单、管理层摘要、外部信号、团队责任、发行内容和数据边界能力的基础上，升级为公司级内部数据中台 Demo。V4 使用左侧导航、顶部控制栏、KPI 横排、Dashboard Grid 和二级工作区，重点解决多项目、多团队、多数据来源下的发现问题、判断优先级、分派责任、执行动作、跟踪状态和复盘沉淀。
 
 - Branch：`v4`
+- 在线体验地址：[V4 Demo](https://black-myth-game-ops-dashboard-v4.vercel.app/)
+- GitHub 分支：[v4](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/v4)
 - 核心架构：项目总览、外部信号、数据分析、管理层摘要、问题与工单中心、商务与内容管理、团队责任与复盘、版本时间线与复盘、数据资产与方法说明。
 - 核心升级：继承 V3 玩家四象限、趋势图、散点图、Issue / ActionTicket 联动、管理层摘要和数据边界，并补充营销与商业指标、RACI 责任矩阵、团队筛选、版本复盘和数据资产说明。
 - 多项目规则：《黑神话：悟空》使用 V3 真实 Steam 评论样本和公开参考信息；《黑神话：钟馗》为预发行项目，仅展示 Mock / Future Integration，不复用悟空玩家评论、推荐率、游戏时长或上线后负评工单。
