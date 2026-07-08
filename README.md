@@ -19,7 +19,7 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 | --- | --- | --- | --- |
 | V1 · Player Feedback Analytics | Historical demo | `demo-v1-original` / `v1.0-original` | [V1 Demo](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/) |
 | V2 · Publishing Decision Support | Historical demo | `v2-decision-support` / `v2-before-command-center` | [V2 Demo](https://black-myth-game-ops-dashboard-5myh.vercel.app/) |
-| V3 · Command Hub | Historical mainline | `main` / `v3-command-hub` | [GitHub main](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/main) |
+| V3 · Command Hub | Historical demo | `v3-command-hub` / `v3-command-hub` | [V3 Demo](https://black-myth-game-ops-dashboard-v3.vercel.app/) · [GitHub v3](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/v3-command-hub) |
 | V4 · Enterprise Data Hub Demo | Current version | `v4` | [V4 Demo](https://black-myth-game-ops-dashboard-v4.vercel.app/) · [GitHub v4](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/v4) |
 
 ## Demo Versions
@@ -46,8 +46,10 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 
 定位：将 V2 的发行决策支持升级为游戏公司内部行动中台原型。V3 通过中心总控首页、项目切换、角色视角、关键 KPI、外部信号、时间线、问题工单、团队责任、Brief 生成和复盘输出，形成从数据洞察到跨团队行动的闭环。
 
-- Branch：`main`
-- Suggested Tag：`v3-command-hub`
+- Branch：`v3-command-hub`
+- Tag：`v3-command-hub`
+- 在线体验地址：[V3 Demo](https://black-myth-game-ops-dashboard-v3.vercel.app/)
+- GitHub 分支：[v3-command-hub](https://github.com/wwLia/black-myth-game-ops-dashboard/tree/v3-command-hub)
 - 核心模块：Command Core、项目 Hero Visual、项目切换、角色视角、关键 KPI、External Signal Radar、Project Timeline、Issue Center、Owner View、Brief Generator、Review Output、Data Catalog。
 - 数据边界：已上线项目可展示真实 Steam 评论样本；预发行项目只能展示 Mock、未来接入和外部信号示意，不生成虚构评论 KPI 或玩家工单。
 - 工作流路由：`/workflow/overview`、`/workflow/issues`、`/workflow/owners`、`/workflow/signals`、`/workflow/publishing`、`/workflow/review`、`/workflow/data`。
