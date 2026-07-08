@@ -1,8 +1,8 @@
 export const PRODUCT_VERSION = {
-  id: "v3",
-  label: "V3 · Command Hub",
-  name: "Game Publishing Ops Command Center",
+  id: "v4",
+  label: "V4 · Enterprise Data Hub Demo",
+  name: "Game Company Enterprise Data Platform Demo",
   description:
-    "A command hub prototype for game publishing, player feedback, issue workflows, external signals, and review loops.",
-  previousVersion: "V2 · Publishing Decision Support",
+    "An enterprise data hub demo for game publishing, player feedback, external signals, issue-ticket workflows, team review loops, and data governance.",
+  previousVersion: "V3 · Command Hub",
 };

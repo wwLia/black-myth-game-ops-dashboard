@@ -8,12 +8,12 @@ AGENTS.md 是本项目的主规范文件。后续 Codex 修改本项目时，以
 Game Publishing Ops Command Center
 
 当前公开主线版本：
-V3 · Command Hub
+V4 · Enterprise Data Hub Demo
 
 中文定位：
-游戏发行与玩家反馈行动中台原型。
+游戏公司内部数据中台 Demo。
 
-当前项目基于《黑神话：悟空》Steam 公开评论样本，并以 Mock / Future Integration 方式示意《黑神话：钟馗》预发行工作流，构建游戏发行与玩家反馈行动中台原型。
+当前项目基于《黑神话：悟空》Steam 公开评论样本，并以 Mock / Future Integration 方式示意《黑神话：钟馗》预发行工作流，构建游戏公司内部数据中台 Demo。
 
 产品目标：
 
@@ -26,10 +26,10 @@ V3 · Command Hub
 
 ## Versioning Rules
 
-* 当前公开主线版本是 V3 · Command Hub。
+* 当前公开主线版本是 V4 · Enterprise Data Hub Demo。
 * V1 和 V2 是历史可展示版本，不得被 main 后续改造覆盖。
 * V3.0 / V3.1 / V3.2 属于内部实验过程，不作为公开版本名称使用。
-* 后续小改可以写作 V3 incremental update，但主页面和 README 当前统一展示 V3 · Command Hub。
+* 后续小改可以写作 V4 incremental update，但主页面和 README 当前统一展示 V4 · Enterprise Data Hub Demo。
 * 版本命名必须服务于产品叙事，不为每次失败尝试创建公开版本。
 
 正式版本结构：
@@ -47,6 +47,10 @@ V3 · Command Hub
   * 当前主分支：main
   * 建议标签：v3-command-hub
   * 核心升级：从线性看板升级为中心总控 + 工作流分层的内部中台产品原型。
+* V4 · Enterprise Data Hub Demo
+  * 定位：游戏公司内部数据中台 Demo。
+  * 当前分支：v4
+  * 核心升级：从 V3 中心总控升级为左侧导航 + 顶部控制栏 + KPI 横排 + Dashboard Grid + 二级工作区，完整承载项目总览、外部信号、数据分析、管理层摘要、问题与工单中心、商务与内容管理、团队责任与复盘、版本时间线与复盘、数据资产与方法说明。
 
 大版本变更必须同步检查 README、docs/PRODUCT_SPEC.md、lib/config/productVersion.ts 和 AGENTS.md。
 
@@ -350,6 +354,95 @@ Neon Shrine / 东方赛博朋克数据中台。
 * 无明显大面积空白；
 * npm run build 是否通过。
 
+
+## V4 Command Hub Rules
+
+1. V4 使用左侧导航 + 顶部控制栏 + KPI 横排 + Dashboard Grid，不再使用 V3 中心放射结构。
+2. 不得根据参考图自由发挥新增无关模块。
+3. 不得让悟空和钟馗数据串台。
+4. 钟馗不得展示悟空玩家评论、推荐率、游戏时长、上线后负评工单。
+5. 钟馗不适用模块必须 disabled 并说明原因。
+6. Dark / Light 必须全局覆盖，禁止 Light 模式残留黑块。
+7. 所有组件必须有 hover / selected / focus / disabled 状态。
+8. 中英排版必须中文在上、英文在下；空间不足只保留中文。
+9. 标签必须单行、不换行、语义色一致。
+10. 每次 UI 修改必须同时检查悟空、钟馗、Dark、Light。
+11. 不得把参考图直接作为页面背景。
+12. 项目 Hero 必须使用项目内 bg-wukong / bg-zhongkui。
+13. 不得出现中间大段空白。
+14. 不得用空 div、大 margin、大 padding 撑布局。
+15. 不得在 Light 模式硬编码 dark panel。
+16. 不得把 Mock 数据伪装成真实数据。
+17. 不得提交敏感文件。
+18. 每次完成必须运行 npm run build。
+19. V4 当前主导航顺序固定为：项目总览、外部信号、数据分析、管理层摘要、问题与工单中心、商务与内容管理、团队责任与复盘、版本时间线与复盘、数据资产与方法说明。
+20. `project`、`feedback`、`actions` 只能作为二级 drill-down surface 或隐藏能力入口，不得重新挤回主导航。
+21. 卡片内部列表或详情如果使用 `max-height` / `overflow-y:auto`，必须保留底部安全留白和 `scroll-padding-block-end`，保证最后一行、标签和按钮滚到底后完整可见。
+
+## V4 Recent Regression Notes
+
+这些是 V4 迭代中已经发生过的错误，后续修改必须主动防回归：
+
+- 不要把同一个 ActionTicket 的字段拆成多个并列小卡片；关联行动工单应显示工单预览，点击后在工单详情中集中展示完整证据、负责人、状态、下一步和复盘输出。
+- 不要让“关联行动工单”和“工单详情”展示完全相同的信息层级；前者是列表/预览，后者是单个工单的完整详情。
+- 不要用 `StatusChip source={...}` 渲染状态文本；`待验证`、`已分派`、`验证中`、`处理中`、`待复盘` 等必须使用 `getV4Tag("status", status)`，并与问题与工单中心保持一致。
+- 不要依赖 `overflow:hidden` 裁掉内容来制造整齐卡片；内容过多时必须使用内部滚动，且最后一项滚到底不能被卡片底边裁切。
+- 卡片 hover / selected 状态不得向上位移导致上边框消失，也不得使用与当前 tone 不一致的固定绿色、蓝色或金色填充。
+- 修改导航架构时必须同步 `lib/config/v4CommandHub.ts`、`docs/V4_PRODUCT_ARCHITECTURE.md`、`docs/V4_LAYOUT_CONTRACT.md`、`docs/V4_ROUTE_WORKFLOW_CONTRACT.md`、`docs/V4_WORKFLOW_ROUTE_MAP.md` 和 `docs/V4_REGRESSION_CHECKLIST.md`。
+- UI 修复后至少运行 `npm run build`、桌面宽度 V4 QA 和窄宽审阅尺寸 V4 QA；如果 QA 未覆盖新问题，应扩展脚本而不是只靠人工截图。
+
+## V4 Data Integration Rules
+
+- V4 不允许只是参考图外观，必须完整继承 V3 的数据分析能力和工作流闭环。
+- V3 的玩家四象限、关键图表、关键洞察、管理层摘要、Issue 工作流、数据边界说明不能在 V4 中消失。
+- Sidebar 和 Workflow Hub 必须进入有内容的二级页面，不允许假点击或空壳页面。
+- 每个二级页面至少包含 3 个业务板块、1 个图表或列表、1 个详情区域、1 个行动建议和数据边界标签。
+- 悟空必须优先使用 V3 真实数据或 V3 派生数据。
+- 钟馗是预发行项目，不得复用悟空玩家评论、推荐率、游戏时长、玩家四象限真实数据和上线后负评工单。
+- 钟馗不适用的 V3 玩家反馈模块必须 disabled，并说明未来接入条件。
+- 悟空主题色为青玉 / 暗金，钟馗主题色为玄青靛蓝 / 暗金；红色仅用于风险、高优先级和严重告警语义，不得作为钟馗项目主色。
+- 所有标签必须中文化，禁止直接显示英文标签。
+- 顶部项目名称必须中文优先：黑神话：悟空 / 黑神话：钟馗。
+- Team & Owners 和 Issue Owner 不得使用真实人名或随机人名，只显示负责人角色。
+- 每次修改后必须检查项目总览、外部信号、数据分析、管理层摘要、问题与工单中心、商务与内容管理、团队责任与复盘、版本时间线与复盘、数据资产与方法说明是否保留 V3 核心能力。
+
+## V4 Architecture Regression Rules
+
+- V4 必须是 V3 的能力超集，不允许丢失 V3 的玩家四象限、关键图表、关键洞察、关键决策、管理层摘要、Issue 工作流、行动工单中心和数据边界。
+- 每次 V4 修改前必须检查 docs/V4_REGRESSION_REVIEW.md、docs/V4_V3_INTEGRATION_MAP.md、docs/V4_WORKFLOW_ROUTE_MAP.md。
+- Sidebar 和 Workflow Hub 必须进入有内容的二级页面，不允许假点击或空壳页面。
+- Issue 行点击只选中详情，不得直接跳转；关联工作流必须根据 issueWorkflowMap 跳转。
+- 内容类、剧情文化类、本地化类 Issue 必须进入商务与内容管理，不得进入版本时间线与复盘。
+- 性能、闪退、构建稳定类 Issue 才进入版本时间线与复盘。
+- V4 必须包含行动工单中心，体现“发现问题 -> 责任人 -> 行动 -> 状态 -> 复盘”的闭环。
+- “分析推导”只能作为数据来源标签，不得作为问题类型、主题分类、优先级、状态或工作流标签。
+- 标签必须按 source、category、priority、severity、status、workflow、ownerRole、sentiment、availability、projectStage 分层。
+- 钟馗是预发行项目，不得复用悟空玩家评论、推荐率、游戏时长、玩家四象限真实数据和上线后负评工单。
+- 悟空主题色为青玉 / 暗金，钟馗主题色为玄青靛蓝 / 暗金；两者工作流、进度条、Timeline、KPI、Sidebar active 不得串色，红色仅用于风险、高优先级和严重告警语义。
+- 每次修改后必须检查：悟空 + Dark、悟空 + Light、钟馗 + Dark、钟馗 + Light。
+## V4 Quadrant and Scatter Chart Rules
+
+- 不允许使用巨型自定义 SVG 实现玩家四象限。
+- 玩家四象限必须是数据驱动组件，支持 tooltip、click、selected 和 drill-down。
+- 玩家四象限必须高度受控，Dashboard 摘要版不超过 360px，Data Analytics 完整版不超过 560px。
+- 使用 Recharts ResponsiveContainer 时，父容器必须有明确 height / min-height / max-height。
+- 玩家四象限必须同时出现在 Dashboard 摘要、Data Analytics 完整图、Player Feedback 筛选、Issue 来源、Report 结论中。
+- 悟空可以使用 V3 玩家评论和四象限数据。
+- 钟馗不得显示真实玩家四象限，必须显示未来接入 / 不可用状态。
+- 四象限点击必须映射到正确页面，不得无反应或乱跳。
+- 时长 x 情绪散点图必须可显示、可 hover、可 click、可关联 Issue / Feedback。
+## V4 Product Logic / Layout / Data Contract Rules
+
+- V4 页面必须遵循左侧导航、顶部控制栏、KPI 横排、Dashboard Grid、二级 Workspace 的产品架构，不得退回 V3 中心放射结构或长报告堆叠。
+- Project Overview 不能是空壳大图，必须同时展示项目状态、关键 KPI、核心风险/机会、行动工单入口、时间线摘要和数据边界。
+- Dashboard 卡片、KPI、Issue、ActionTicket、Timeline、Signal 和 Report 必须有明确 drill-down route；路由契约维护在 lib/config/workflowRoutes.ts、lib/config/drilldownRoutes.ts 和 lib/config/issueWorkflowMap.ts。
+- 版本时间线与复盘只承载项目时间线、构建健康、版本门禁、补丁验证、QA 风险、发布节点、进入下版本问题和复盘输出；普通玩家反馈、内容机会、社区信号不得默认进入该页面。
+- ActionTicket 必须包含 projectId、sourceIssueId、sourceInsightId、sourceCommentId、sourceCommentExcerpt、sourceReviewText、sourceReviewMeta、category、severity、sourceType、workflowId、actionStatus、nextAction、dueLabel、relatedRoutes。
+- 悟空 ActionTicket 必须优先追溯 V3 Steam 评论样本或 V3 派生证据，并显示评论摘录、评论元数据和数据边界。
+- 钟馗 ActionTicket 不得复用悟空评论；预发行不可用数据必须显示 Future Integration / Mock 边界和启用条件。
+- Issue Detail 必须展示关联 ActionTicket 的源评论/证据摘录、sourceIssueId、sourceInsightId、关联工作流和下一步，不得只显示抽象建议。
+- 每次修改 V4 产品逻辑、路由、布局或数据契约，必须同步检查 docs/V4_PRODUCT_ARCHITECTURE.md、docs/V4_LAYOUT_CONTRACT.md、docs/V4_DATA_CONTRACT.md、docs/V4_ROUTE_WORKFLOW_CONTRACT.md、docs/V4_REGRESSION_CHECKLIST.md。
+- 每次完成必须运行 npm run build，并在审阅前说明是否未能完成 Dark / Light、悟空 / 钟馗的人工视觉检查。
 ## Build and Test Commands
 
 常规检查：
@@ -375,3 +468,18 @@ Neon Shrine / 东方赛博朋克数据中台。
 审阅前不要 commit，不要 push，不要创建 tag。
 
 用户明确审阅通过后，才能 commit、tag 和 push。
+
+## V4 Functional Implementation Rules
+
+- V4 不允许只有静态 Dashboard 壳子，Sidebar 和 Workflow Hub 必须能进入真实二级页面。
+- 所有图表必须有数据、tooltip、legend 和数据边界标签。
+- 优先复用 V3 已有真实数据和派生数据；没有数据时允许 Mock，但必须标注 Mock演示。
+- 悟空是上线运营项目，可使用玩家反馈、评论、推荐率、问题闭环。
+- 钟馗是预发行项目，不得展示悟空玩家评论、推荐率、游戏时长、上线后负评工单。
+- 钟馗的 Player Feedback 必须 disabled，并说明预发行阶段未接入真实玩家反馈。
+- 全站标签必须中文化，禁止 Market / Positive / Negative / Mock / Future 等英文标签直接显示。
+- 顶部项目名称必须中文优先：黑神话：悟空 / 黑神话：钟馗。
+- Project Overview 必须突出关键 KPI，不得做成长条空壳。
+- Team & Owners 和 Issue Owner 不得使用真实人名或随机人名，必须显示团队负责人角色。
+- 每个 Sidebar 页面和 Workflow 页面都必须有内容、有状态、有交互。
+- 每次修改必须检查悟空 + 钟馗 + Dark + Light 四种状态。

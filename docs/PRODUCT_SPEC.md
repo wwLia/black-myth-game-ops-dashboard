@@ -2,11 +2,11 @@
 
 ## 产品定位
 
-当前版本：V3 · Command Hub
+当前版本：V4 · Enterprise Data Hub Demo
 
-Game Publishing Ops Command Center 是一个多项目游戏发行中台总控原型。它基于《黑神话：悟空》公开 Steam 评论样本，并以 Mock / 未来接入方式示意《黑神话：钟馗》预发行工作流，模拟游戏公司如何先在 Command Hub 首页总览项目态势，再进入不同 workflow 页面完成问题识别、优先级判断、责任团队、处理动作、发行机会和复盘沉淀。
+Game Company Enterprise Data Platform Demo 是一个多项目游戏公司内部数据中台 Demo。它基于《黑神话：悟空》公开 Steam 评论样本，并以 Mock / 未来接入方式示意《黑神话：钟馗》预发行工作流，模拟游戏公司如何在同一套中台内完成项目总览、外部信号扫描、数据分析、管理层摘要、问题与工单联动、商务内容输出、团队责任复盘、版本时间线和数据资产治理。
 
-当前 V3 的核心不是新增更多图表，而是通过 Command Core 和工作流页面形成中台式工作枢纽。
+当前 V4 的核心不是新增更多静态图表，而是将 V3 的玩家评论分析、Issue 工作流、管理层摘要、团队责任和数据边界整合进可操作的企业级中台架构。
 
 该项目不是官方系统、内部生产系统，也不代表游戏科学、Valve、Steam 或 SteamDB。
 
@@ -36,14 +36,15 @@ Game Publishing Ops Command Center 是一个多项目游戏发行中台总控原
 
 ## 页面结构
 
-1. 首页：顶部全局控制区、中心项目 Hero / Command Core、6 个工作流摘要卡、角色默认入口。
-2. `/workflow/overview`：完整项目态势 KPI、数据质量、样本边界和生命周期说明。
-3. `/workflow/issues`：Issue Center、Issue Detail、筛选、玩家四象限和问题诊断。
-4. `/workflow/owners`：Owner View、团队筛选、阻塞项和协作建议。
-5. `/workflow/signals`：External Signal Radar、行业新闻、竞品动态、平台活动、KOL / 社区热点。
-6. `/workflow/publishing`：Brief Generator、FAQ、KOL 选题、媒体 Brief 和传播机会。
-7. `/workflow/review`：Project Timeline、Review Output、问题关闭状态和复盘沉淀。
-8. `/workflow/data`：Data Catalog、Data Quality、Future Integrations 和数据边界说明。
+1. 项目总览：顶部全局控制区、项目 Hero、核心 KPI、趋势洞察、外部信号摘要、时间线摘要、问题与工单摘要、团队责任摘要和玩家四象限摘要。
+2. 外部信号：External Signal Radar、行业新闻、竞品动态、平台活动、KOL / 社区热点、关联项目、关联团队和 Brief / 时间线 / Issue 入口。
+3. 数据分析：V3 玩家评论数据、推荐率趋势、评论量与负向线索、玩家四象限、散点图、主题分布、营销 KPI、公开销量锚点和未来营销数据接入。
+4. 管理层摘要：关键变化、核心风险、核心机会、行动建议、复盘输出、数据边界和 Finding -> Action。
+5. 问题与工单中心：Issue List、Issue Detail、ActionTicket List、Ticket Detail、筛选器、源评论 / 证据追溯、关联工作流和下一步。
+6. 商务与内容管理：Brief Generator、FAQ 草案、KOL 选题、媒体 Brief、UGC 建议、传播机会和内容素材机会。
+7. 团队责任与复盘：团队责任视图、团队筛选器、RACI 矩阵、团队当前问题数、阻塞项、协作建议、会议纪要和周 / 月复盘沉淀。
+8. 版本时间线与复盘：项目时间线、版本节点、进入下版本问题、复盘输出和来源审计。
+9. 数据资产与方法说明：Data Catalog、Data Quality、Future Integrations、标签颜色逻辑、真实 / 推导 / Mock 边界。
 
 ## 多项目规则
 
@@ -54,7 +55,7 @@ Game Publishing Ops Command Center 是一个多项目游戏发行中台总控原
 
 ## 角色视角
 
-角色视角在 V3 中会影响首页摘要卡排序/高亮、默认工作流入口，并继续影响工作流页中的 Issue、Brief、Owner、External Signal、Timeline 和 Review Output 的排序、过滤或高亮。
+团队视角在 V4 中会影响首页摘要卡排序/高亮、默认工作流入口，并继续影响工作流页中的 Issue、Brief、Owner、External Signal、Timeline 和 Review Output 的排序、过滤或高亮。
 
 * 发行负责人：风险、机会、Brief、外部信号。
 * 社区运营：FAQ、攻略、玩家沟通、社区回应。
@@ -79,7 +80,7 @@ Game Publishing Ops Command Center 是一个多项目游戏发行中台总控原
 
 ## Project Timeline
 
-Project Timeline 在 V3 中放在 `/workflow/review` 的核心区域，不在首页展开完整内容。时间线使用“Product Curve / 产品曲线 + Event Nodes / 时间节点 + Source Audit / 来源审计”结构。
+Project Timeline 在 V4 中放在“版本时间线与复盘”的核心区域，首页只展示摘要节点。时间线使用“Product Curve / 产品曲线 + Event Nodes / 时间节点 + Source Audit / 来源审计”结构。
 
 * 悟空项目可展示公开来源节点和本地 Steam 评论样本推导节点。
 * 钟馗项目仅展示 Mock / Future Integration 预发行节点。

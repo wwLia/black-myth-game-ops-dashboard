@@ -1,12 +1,10 @@
-import { DashboardClient } from "@/components/DashboardClient";
+import { V4CommandHub } from "@/components/v4/V4CommandHub";
+import { createWukongDataSeed } from "@/lib/config/v4CommandHub";
 import { loadWukongData } from "@/lib/data/loadWukongData";
 
 export default async function Home() {
   const { dashboardData } = await loadWukongData();
+  const wukongSeed = createWukongDataSeed(dashboardData);
 
-  return (
-    <main className="ops-dashboard-shell min-h-screen px-5 py-5 text-slate-100 lg:px-6">
-      <DashboardClient dashboardData={dashboardData} />
-    </main>
-  );
+  return <V4CommandHub wukongSeed={wukongSeed} />;
 }

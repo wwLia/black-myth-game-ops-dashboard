@@ -1,154 +1,149 @@
-import type { GameProjectId } from "@/types/project";
-import type { RoleView } from "@/types/workflow";
+import type { V4NavKey, V4WorkflowRouteId } from "@/types/v4";
 
-export type WorkflowId =
-  | "overview"
-  | "issues"
-  | "owners"
-  | "signals"
-  | "publishing"
-  | "review"
-  | "data";
+export const workflowRoutes: Record<V4WorkflowRouteId, V4NavKey> = {
+  dashboard: "dashboard",
+  "project-overview": "project",
+  "data-analytics": "analytics",
+  "player-feedback": "feedback",
+  "issue-center": "issues",
+  "action-workbench": "issues",
+  "build-release": "release",
+  "external-signals": "signals",
+  "content-management": "content",
+  "team-owners": "owners",
+  "report-center": "report",
+  settings: "settings",
+};
+
+export const navKeyWorkflowIds: Record<V4NavKey, V4WorkflowRouteId> = {
+  dashboard: "dashboard",
+  project: "project-overview",
+  analytics: "data-analytics",
+  feedback: "player-feedback",
+  issues: "issue-center",
+  actions: "action-workbench",
+  release: "build-release",
+  signals: "external-signals",
+  content: "content-management",
+  owners: "team-owners",
+  report: "report-center",
+  settings: "settings",
+};
+
+export const workflowLabels: Record<V4WorkflowRouteId, string> = {
+  dashboard: "总览 Dashboard",
+  "project-overview": "项目概览 Project Overview",
+  "data-analytics": "数据分析 Data Analytics",
+  "player-feedback": "玩家反馈 Player Feedback",
+  "issue-center": "问题与工单中心 Issue & Ticket Hub",
+  "action-workbench": "问题与工单中心 Issue & Ticket Hub",
+  "build-release": "版本时间线与复盘 Timeline & Review",
+  "external-signals": "外部信号 External Signals",
+  "content-management": "商务与内容管理 Business & Content",
+  "team-owners": "团队责任与复盘 Team & Review",
+  "report-center": "管理层摘要 Executive Summary",
+  settings: "数据资产与方法说明 Data Assets & Method",
+};
+
+export function routeForWorkflow(workflowId: V4WorkflowRouteId): V4NavKey {
+  return workflowRoutes[workflowId];
+}
+
+export function workflowIdForRoute(routeKey: V4NavKey): V4WorkflowRouteId {
+  return navKeyWorkflowIds[routeKey];
+}
+
+export function isBuildReleaseWorkflow(workflowId: V4WorkflowRouteId): boolean {
+  return workflowId === "build-release";
+}
+export type WorkflowId = "overview" | "issues" | "owners" | "signals" | "publishing" | "review" | "data";
 
 export type WorkflowRoute = {
   id: WorkflowId;
+  path: string;
   title: string;
   shortTitle: string;
-  path: string;
   description: string;
-  cta: string;
 };
 
-export const workflowRoutes: WorkflowRoute[] = [
-  {
+export const workflowRouteById: Record<WorkflowId, WorkflowRoute> = {
+  overview: {
     id: "overview",
-    title: "项目概览工作流 / Project Overview",
-    shortTitle: "项目态势",
     path: "/workflow/overview",
-    description: "查看完整 KPI、数据质量、样本边界与项目生命周期说明。",
-    cta: "进入项目概览",
+    title: "总控概览",
+    shortTitle: "Overview",
+    description: "项目态势、关键 KPI、Issue、Owner、信号和数据边界总览。",
   },
-  {
+  issues: {
     id: "issues",
-    title: "问题与行动工作流 / Issues & Actions",
-    shortTitle: "问题与行动",
     path: "/workflow/issues",
-    description: "处理行动工单、问题详情、状态筛选、四象限和诊断图表。",
-    cta: "进入工单工作流",
+    title: "问题中心",
+    shortTitle: "Issues",
+    description: "玩家反馈、问题诊断、优先级、负责人和行动建议。",
   },
-  {
+  owners: {
     id: "owners",
-    title: "团队责任工作流 / Owners & Workflow",
-    shortTitle: "团队责任",
     path: "/workflow/owners",
-    description: "查看团队责任、阻塞项、状态分布和协作建议。",
-    cta: "进入责任工作流",
+    title: "团队责任",
+    shortTitle: "Owners",
+    description: "团队负责人角色、任务分派、协作状态和责任视图。",
   },
-  {
+  signals: {
     id: "signals",
-    title: "外部信号工作流 / External Signals",
-    shortTitle: "外部信号",
     path: "/workflow/signals",
-    description: "聚合行业新闻、竞品动态、平台活动、KOL 与社区热点。",
-    cta: "进入信号工作流",
+    title: "外部信号",
+    shortTitle: "Signals",
+    description: "外部环境扫描、社区/媒体/平台信号和关联动作。",
   },
-  {
+  publishing: {
     id: "publishing",
-    title: "发行与内容工作流 / Publishing & Brief",
-    shortTitle: "发行与内容",
     path: "/workflow/publishing",
-    description: "沉淀 Brief、FAQ、KOL 选题、UGC 建议和传播机会。",
-    cta: "进入发行工作流",
+    title: "发行与内容",
+    shortTitle: "Publishing",
+    description: "FAQ、Brief、KOL、UGC、媒体口径和社区内容输出。",
   },
-  {
+  review: {
     id: "review",
-    title: "时间线与复盘工作流 / Timeline & Review",
-    shortTitle: "时间线复盘",
     path: "/workflow/review",
-    description: "通过 Project Timeline、复盘输出和关闭状态追踪版本沉淀。",
-    cta: "进入复盘工作流",
+    title: "复盘中心",
+    shortTitle: "Review",
+    description: "项目时间线、版本复盘、行动结果和报告沉淀。",
   },
-  {
+  data: {
     id: "data",
-    title: "数据资产工作流 / Data Assets",
-    shortTitle: "数据资产",
     path: "/workflow/data",
-    description: "审计数据目录、数据质量、未来接入和标签语义色边界。",
-    cta: "进入数据资产",
+    title: "数据资产",
+    shortTitle: "Data",
+    description: "数据目录、数据质量、方法边界和未来接入说明。",
   },
-];
+};
 
-export const workflowRouteById = Object.fromEntries(
-  workflowRoutes.map((route) => [route.id, route]),
-) as Record<WorkflowId, WorkflowRoute>;
+export const commandHubWorkflowRoutes = Object.values(workflowRouteById);
 
-export function buildWorkflowHref(
-  workflow: WorkflowId,
-  projectId: GameProjectId,
-  role: RoleView,
-  focus?: string,
-) {
-  const route = workflowRouteById[workflow];
-  const params = new URLSearchParams({
-    project: projectId,
-    role,
-  });
-
-  if (focus) {
-    params.set("focus", focus);
-  }
-
-  return `${route.path}?${params.toString()}`;
+function normalizeLegacyWorkflow(workflow: WorkflowId | undefined): WorkflowId {
+  return workflow && workflow in workflowRouteById ? workflow : "overview";
 }
 
-export function getDefaultWorkflowForRole(role: RoleView): WorkflowId {
-  if (role === "技术" || role === "策划" || role === "客服") {
-    return "issues";
-  }
+export function buildWorkflowHref(workflow: WorkflowId | undefined, projectId: string, role: string, focus?: string): string {
+  const workflowId = normalizeLegacyWorkflow(workflow);
+  const query = new URLSearchParams({ project: projectId, role });
+  if (focus) query.set("focus", focus);
+  return `${workflowRouteById[workflowId].path}?${query.toString()}`;
+}
 
-  if (role === "项目管理") {
-    return "owners";
-  }
-
-  if (role === "发行负责人" || role === "商务 / 代理商") {
-    return "publishing";
-  }
-
-  if (role === "社区运营") {
-    return "signals";
-  }
-
+export function getDefaultWorkflowForRole(role: string): WorkflowId {
+  if (/发行|商务|社区/.test(role)) return "publishing";
+  if (/技术|策划|客服/.test(role)) return "issues";
+  if (/项目管理/.test(role)) return "review";
   return "overview";
 }
 
-export function getWorkflowPriorityForRole(role: RoleView): WorkflowId[] {
-  if (role === "技术") {
-    return ["issues", "owners", "overview", "review", "data", "signals", "publishing"];
-  }
-
-  if (role === "策划") {
-    return ["issues", "review", "overview", "owners", "publishing", "signals", "data"];
-  }
-
-  if (role === "社区运营") {
-    return ["issues", "publishing", "signals", "review", "owners", "overview", "data"];
-  }
-
-  if (role === "发行负责人") {
-    return ["signals", "publishing", "issues", "overview", "review", "owners", "data"];
-  }
-
-  if (role === "项目管理") {
-    return ["owners", "review", "issues", "overview", "signals", "publishing", "data"];
-  }
-
-  if (role === "客服") {
-    return ["issues", "owners", "publishing", "overview", "review", "signals", "data"];
-  }
-
-  if (role === "商务 / 代理商") {
-    return ["publishing", "signals", "overview", "issues", "review", "owners", "data"];
-  }
-
-  return ["overview", "issues", "owners", "signals", "publishing", "review", "data"];
+export function getWorkflowPriorityForRole(role: string): WorkflowId[] {
+  if (/发行|商务/.test(role)) return ["publishing", "signals", "review"];
+  if (/社区/.test(role)) return ["signals", "publishing", "issues"];
+  if (/技术/.test(role)) return ["issues", "data", "review"];
+  if (/策划/.test(role)) return ["issues", "review", "publishing"];
+  if (/客服/.test(role)) return ["issues", "owners", "publishing"];
+  if (/项目管理/.test(role)) return ["review", "owners", "issues"];
+  return ["overview", "issues", "signals"];
 }

@@ -17,7 +17,8 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 
 - V1 在线地址：`[V1_DEMO_URL](https://black-myth-game-ops-dashboard-v1-g65ker142-lia-s-projects15.vercel.app/)`
 - V2 在线地址：[https://black-myth-game-ops-dashboard-5myh.vercel.app/](https://black-myth-game-ops-dashboard-5myh.vercel.app/)
-- V3 当前主线：`main` · Command Hub
+- V3 历史主线：`main` · Command Hub
+- V4 当前版本：`v4` · Enterprise Data Hub Demo
 
 ## Demo Versions
 
@@ -49,9 +50,19 @@ Black Myth Game Ops Dashboard 是一个基于《黑神话：悟空》Steam 公�
 - 数据边界：已上线项目可展示真实 Steam 评论样本；预发行项目只能展示 Mock、未来接入和外部信号示意，不生成虚构评论 KPI 或玩家工单。
 - 工作流路由：`/workflow/overview`、`/workflow/issues`、`/workflow/owners`、`/workflow/signals`、`/workflow/publishing`、`/workflow/review`、`/workflow/data`。
 
+### V4 · Enterprise Data Hub Demo
+
+定位：在保留 V3 玩家反馈分析、问题工单、管理层摘要、外部信号、团队责任、发行内容和数据边界能力的基础上，升级为公司级内部数据中台 Demo。V4 使用左侧导航、顶部控制栏、KPI 横排、Dashboard Grid 和二级工作区，重点解决多项目、多团队、多数据来源下的发现问题、判断优先级、分派责任、执行动作、跟踪状态和复盘沉淀。
+
+- Branch：`v4`
+- 核心架构：项目总览、外部信号、数据分析、管理层摘要、问题与工单中心、商务与内容管理、团队责任与复盘、版本时间线与复盘、数据资产与方法说明。
+- 核心升级：继承 V3 玩家四象限、趋势图、散点图、Issue / ActionTicket 联动、管理层摘要和数据边界，并补充营销与商业指标、RACI 责任矩阵、团队筛选、版本复盘和数据资产说明。
+- 多项目规则：《黑神话：悟空》使用 V3 真实 Steam 评论样本和公开参考信息；《黑神话：钟馗》为预发行项目，仅展示 Mock / Future Integration，不复用悟空玩家评论、推荐率、游戏时长或上线后负评工单。
+- 视觉规则：悟空使用青玉 / 暗金，钟馗使用玄青靛蓝 / 暗金；红色仅用于风险、高优先级和严重告警语义。
+
 ## Version Evolution
 
-V1 重点解决“如何整理和理解玩家反馈”；V2 重点解决“如何将分析结论转化为团队行动”；V3 将发行决策支持升级为游戏公司内部行动中台原型，通过中心总控首页、项目切换、角色视角、关键 KPI、外部信号、时间线、问题工单、团队责任、Brief 生成和复盘输出，形成从数据洞察到跨团队行动的闭环。
+V1 重点解决“如何整理和理解玩家反馈”；V2 重点解决“如何将分析结论转化为团队行动”；V3 将发行决策支持升级为游戏公司内部行动中台原型；V4 进一步整理为公司级内部数据中台 Demo，以左侧导航和二级工作区承载完整的项目总览、外部信号、数据分析、管理层摘要、问题工单、商务内容、团队复盘、版本时间线和数据资产说明。
 
 V3 核心升级：
 
