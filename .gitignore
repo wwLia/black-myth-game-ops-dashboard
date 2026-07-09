@@ -30,3 +30,6 @@ pnpm-debug.log*
 
 # raw/private datasets
 *.csv
+
+.vercel
+.env*

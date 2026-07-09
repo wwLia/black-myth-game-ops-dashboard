@@ -1,0 +1,15 @@
+# Local build output and credentials
+.vercel
+.next
+.next-local
+node_modules
+.env
+.env.*
+
+# Codex/local review artifacts
+.codex
+.agents
+v4-dashboard-check*.png
+background-wukong.png
+background-zhongkui.png
+docs/prompts/v4-*.md
