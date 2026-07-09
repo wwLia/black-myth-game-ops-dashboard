@@ -35,7 +35,7 @@ import {
 import { getV4Tag } from "@/lib/config/tags";
 import { isIssueWorkflowDisabled, resolveIssueWorkflow } from "@/lib/config/issueWorkflowMap";
 import { routeForWorkflow, workflowLabels } from "@/lib/config/workflowRoutes";
-import { quadrantDrilldownRoutes, resolveKpiRoute, resolveReportRoute } from "@/lib/config/drilldownRoutes";
+import { quadrantDrilldownRoutes, resolveKpiRoute } from "@/lib/config/drilldownRoutes";
 import { getPlayerSegmentMeta, playerSegmentMeta, playerSegmentOrder } from "@/lib/config/playerSegments";
 import { cn } from "@/lib/utils";
 import type {
@@ -2418,19 +2418,22 @@ function reportActionScore(item: V4ActionItem) {
   return overviewSeverityRank[item.severity] * 10 + overviewPriorityRank[item.priority];
 }
 
-function findActionForReport(project: V4ProjectConfig, report: V4ReportItem) {
-  const route = resolveReportRoute(report.kind);
-  return project.actions
-    .filter((item) => item.relatedReportId === report.id)
-    .sort((a, b) => reportActionScore(b) - reportActionScore(a))[0]
-    ?? project.actions.find((item) => item.routeKey === route)
-    ?? project.actions.find((item) => item.relatedRoutes.report === report.id);
+function uniqueActionItems(items: V4ActionItem[]) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
 }
 
-function reportListTitle(item: V4ReportItem) {
-  if (item.kind === "risk" && item.title.includes("核心")) return item.summary.replace(/。$/, "");
-  if (item.kind === "opportunity" && item.title.includes("核心")) return item.summary.replace(/。$/, "");
-  return item.title;
+function reportLinkedActions(project: V4ProjectConfig, reports: V4ReportItem[]) {
+  const reportIds = new Set(reports.map((item) => item.id));
+  return project.actions.filter((item) => item.relatedReportId && reportIds.has(item.relatedReportId));
+}
+
+function isReportRiskAction(item: V4ActionItem) {
+  return item.routeKey !== "settings" && item.category !== "数据边界";
 }
 
 function ReportWorkspace({ project, onActionOpen }: { project: V4ProjectConfig; onActionOpen: (actionId?: string) => void }) {
@@ -2455,43 +2458,25 @@ function ReportWorkspace({ project, onActionOpen }: { project: V4ProjectConfig; 
     }, 0);
   };
 
+  const riskActionItems = uniqueActionItems([
+    ...reportLinkedActions(project, risks),
+    ...project.actions.filter((item) => item.severity === "high" || item.priority === "high"),
+  ]).filter(isReportRiskAction).sort((a, b) => reportActionScore(b) - reportActionScore(a)).slice(0, 5);
+
+  const opportunityActionItems = uniqueActionItems([
+    ...reportLinkedActions(project, opportunities),
+    ...project.actions.filter((item) => item.routeKey === "content" || item.relatedQuadrantId === "core_advocate"),
+  ]).filter((item) => item.category !== "数据边界").sort((a, b) => reportActionScore(b) - reportActionScore(a)).slice(0, 5);
+
   const riskItems: InfoListItem[] = [
-    ...risks.map((item) => {
-      const relatedActionId = findActionForReport(project, item)?.id;
-      const selected = selectedReportActionId === relatedActionId;
-      return {
-        title: reportListTitle(item),
-        detail: `${item.summary} 建议：${item.action}`,
-        source: item.source,
-        tone: selected ? "red" as V4Tone : "slate" as V4Tone,
-        tags: <><OwnerRoleChip role={item.ownerRole} />{item.status ? <TagChip tag={getV4Tag("status", item.status)} /> : null}</>,
-        selected,
-        onSelect: () => focusReportAction(relatedActionId),
-      };
-    }),
-    ...project.issues.filter((item) => item.priority === "high" || item.severity === "high").slice(0, 3).map((item) => {
-      const selected = selectedReportAction?.relatedIssueId === item.id || selectedReportAction?.sourceIssueId === item.id || selectedReportAction?.id === item.relatedActionId;
-      const rowTone = selected ? severityTone(item.severity) : "slate";
-      const chipTone = severityTone(item.severity);
-      return {
-        title: item.title,
-        detail: `${item.evidence} 下一步：${item.action}`,
-        source: item.source,
-        tone: rowTone as V4Tone,
-        tags: <><StatusChip tone={chipTone}>{v4TagLabels.severity[item.severity]}</StatusChip><OwnerRoleChip role={item.owner} /><TagChip tag={getV4Tag("status", item.status)} /></>,
-        selected,
-        onSelect: () => focusReportAction(findActionForIssue(project, item)?.id),
-      };
-    }),
-    ...project.actions.filter((item) => item.severity === "high" || item.priority === "high").slice(0, 2).map((item) => {
+    ...riskActionItems.map((item) => {
       const selected = selectedReportActionId === item.id;
-      const rowTone = selected ? severityTone(item.severity) : "slate";
       const chipTone = severityTone(item.severity);
       return {
         title: item.finding,
-        detail: `${item.judgment} Owner：${item.ownerRole}`,
+        detail: `${item.evidence} 下一步：${item.nextAction}`,
         source: item.sourceType,
-        tone: rowTone as V4Tone,
+        tone: selected ? chipTone : "slate" as V4Tone,
         tags: <><StatusChip tone={chipTone}>{v4TagLabels.severity[item.severity]}</StatusChip><OwnerRoleChip role={item.ownerRole} /><TagChip tag={getV4Tag("status", item.status)} /></>,
         selected,
         onSelect: () => focusReportAction(item.id),
@@ -2499,35 +2484,22 @@ function ReportWorkspace({ project, onActionOpen }: { project: V4ProjectConfig; 
     }),
   ].slice(0, 5);
   const opportunityItems: InfoListItem[] = [
-    ...opportunities.map((item) => {
-      const relatedActionId = findActionForReport(project, item)?.id;
-      const selected = selectedReportActionId === relatedActionId;
-      return {
-        title: reportListTitle(item),
-        detail: `${item.summary} 建议：${item.action}`,
-        source: item.source,
-        tone: selected ? "gold" as V4Tone : "slate" as V4Tone,
-        tags: <><OwnerRoleChip role={item.ownerRole} />{item.status ? <TagChip tag={getV4Tag("status", item.status)} /> : null}</>,
-        selected,
-        onSelect: () => focusReportAction(relatedActionId),
-      };
-    }),
-    ...project.signals.filter((item) => item.sentiment === "positive" || item.category === "community" || item.category === "publishing").slice(0, 3).map((item) => ({
-      title: item.title,
-      detail: `${item.impact} 建议：${item.action}`,
-      source: item.sourceType,
-      tone: "gold" as V4Tone,
-      tags: <><StatusChip tone="jade">{v4TagLabels.category[item.category]}</StatusChip><StatusChip source={item.sourceType} /></>,
-      onSelect: () => focusReportAction(project.actions.find((action) => action.routeKey === "content" || action.routeKey === "signals")?.id),
-    })),
-    ...project.actions.filter((item) => item.routeKey === "content" || item.relatedQuadrantId === "core_advocate").slice(0, 2).map((item) => ({
+    ...opportunityActionItems.map((item) => ({
       title: item.finding,
       detail: `${item.action} 下一步：${item.nextStep}`,
       source: item.sourceType,
-      tone: "gold" as V4Tone,
+      tone: selectedReportActionId === item.id ? "gold" as V4Tone : "slate" as V4Tone,
       tags: <><OwnerRoleChip role={item.ownerRole} /><TagChip tag={getV4Tag("status", item.status)} /></>,
       selected: selectedReportActionId === item.id,
       onSelect: () => focusReportAction(item.id),
+    })),
+    ...project.signals.filter((item) => item.sentiment === "positive" || item.category === "community" || item.category === "publishing").slice(0, Math.max(0, 5 - opportunityActionItems.length)).map((item) => ({
+      title: item.title,
+      detail: `${item.impact} 建议：${item.action}`,
+      source: item.sourceType,
+      tone: "slate" as V4Tone,
+      tags: <><StatusChip tone="jade">{v4TagLabels.category[item.category]}</StatusChip><StatusChip source={item.sourceType} /></>,
+      onSelect: () => focusReportAction(project.actions.find((action) => action.routeKey === "content" || action.routeKey === "signals")?.id),
     })),
   ].slice(0, 5);
   return (
@@ -2548,15 +2520,7 @@ function ReportWorkspace({ project, onActionOpen }: { project: V4ProjectConfig; 
       </GlassCard>
       <GlassCard ref={evidencePanelRef} className="v4-workspace-card v4-workspace-card-xl v4-report-evidence-card" tone="jade">
         <PanelHeader eyebrow="Evidence Trace" title="证据引用" chips={<><StatusChip source={project.lifecycle === "launched" ? "real" : "future"} />{selectedReportAction ? <StatusChip tone={severityTone(selectedReportAction.severity)}>已关联行动</StatusChip> : null}</>} />
-        <InfoList items={evidenceActions.map((item) => ({
-          title: `${item.sourceIssueId} · ${item.finding}`,
-          detail: `${item.sourceCommentId ? `评论 ${item.sourceCommentId} · ` : ""}${item.sourceCommentExcerpt} 数据边界：${item.sourceReviewMeta.dataBoundary}`,
-          source: item.sourceType,
-          tone: item.id === selectedReportActionId ? severityTone(item.severity) : undefined,
-          selected: item.id === selectedReportActionId,
-          tags: <><StatusChip tone={severityTone(item.severity)}>{v4TagLabels.severity[item.severity]}</StatusChip><StatusChip source={item.sourceType} /></>,
-          onSelect: () => focusReportAction(item.id, "action"),
-        }))} />
+        <EvidenceTraceList items={evidenceActions} selectedActionId={selectedReportActionId} onSelect={(actionId) => focusReportAction(actionId, "action")} />
       </GlassCard>
       <GlassCard className="v4-workspace-card v4-report-review-card" tone="purple">
         <PanelHeader eyebrow="Review Output" title="复盘输出" />
@@ -2582,6 +2546,40 @@ function ActionPairCard({ item, selected, onSelect, onActionOpen }: { item: V4Ac
         <button type="button" className="v4-inline-action v4-ticket-link-button" onClick={(event) => { event.stopPropagation(); onActionOpen(item.id); }}>进入工单</button>
       </span>
     </article>
+  );
+}
+
+function EvidenceTraceList({ items, selectedActionId, onSelect }: { items: V4ActionItem[]; selectedActionId: string; onSelect: (actionId: string) => void }) {
+  return (
+    <div className="v4-workspace-list v4-evidence-trace-list">
+      {items.map((item) => {
+        const selected = item.id === selectedActionId;
+        const tone = selected ? severityTone(item.severity) : v4SourceTone[item.sourceType];
+        const commentPrefix = item.sourceCommentId ? `评论 ${item.sourceCommentId}` : "证据";
+        return (
+          <button
+            key={item.id}
+            type="button"
+            className={cn("v4-evidence-trace-row", `v4-tone-${tone}`, selected && "is-selected")}
+            onClick={() => onSelect(item.id)}
+            title={`${item.finding} · ${item.sourceReviewMeta.dataBoundary}`}
+          >
+            <span className="v4-evidence-trace-head">
+              <strong>{item.sourceIssueId} · {item.finding}</strong>
+              <span className="v4-signal-tags">
+                <StatusChip tone={severityTone(item.severity)}>{v4TagLabels.severity[item.severity]}</StatusChip>
+                <StatusChip source={item.sourceType} />
+              </span>
+            </span>
+            <span className="v4-evidence-trace-body">
+              <small>{commentPrefix}</small>
+              <p>{item.sourceCommentExcerpt}</p>
+              <em>数据边界：{item.sourceReviewMeta.dataBoundary}</em>
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 function SettingsWorkspace({ project }: { project: V4ProjectConfig }) {
