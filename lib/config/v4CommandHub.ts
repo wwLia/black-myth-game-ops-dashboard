@@ -36,7 +36,7 @@ import type {
   V4WukongDataSeed,
 } from "@/types/v4";
 
-const WUKONG_LIVE_DAYS_AS_OF_2026_07_07 = "686 天";
+const WUKONG_LIVE_DAYS_AS_OF_2026_07_09 = "688 天";
 const ZHONGKUI_RELEASE_COUNTDOWN = "还有 525 天";
 const WUKONG_SOURCE_NAME = "阿里云天池 Black Myth: Wukong Steam launch review dataset";
 const WUKONG_SOURCE_PLATFORM = "Steam";
@@ -920,7 +920,7 @@ export const v4Projects: Record<V4ProjectId, V4ProjectConfig> = {
     healthStatusCn: "健康",
     statusMetricLabel: "Live Days",
     statusMetricTitle: "上线天数",
-    statusMetricValue: WUKONG_LIVE_DAYS_AS_OF_2026_07_07,
+    statusMetricValue: WUKONG_LIVE_DAYS_AS_OF_2026_07_09,
     overviewImage: "/project-assets/bg-wukong.jpg",
     theme: { accent: "#55C7A3", accentHover: "#6FE0BA", accentSoft: "rgba(85, 199, 163, 0.16)", accentBorder: "rgba(85, 199, 163, 0.34)", secondary: "#B99352", chartPrimary: "#55C7A3", chartSecondary: "#B99352", chartDanger: "#D94A3A", projectGlow: "rgba(85, 199, 163, 0.18)" },
     phaseOptions: wukongPhaseOptions,

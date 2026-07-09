@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 import { v4SourceTone, v4TagLabels, v4ToneLabels } from "@/lib/config/v4CommandHub";
 import type { V4Option, V4SourceType, V4Tone } from "@/types/v4";
@@ -15,13 +16,13 @@ type GlassCardProps = {
   tone?: V4Tone;
 };
 
-export function GlassCard({ children, className, interactive, selected, disabled, tone = "accent" }: GlassCardProps) {
+export const GlassCard = forwardRef<HTMLDivElement, GlassCardProps>(function GlassCard({ children, className, interactive, selected, disabled, tone = "accent" }, ref) {
   return (
-    <div className={cn("v4-glass-card", interactive && "is-interactive", selected && "is-selected", disabled && "is-disabled", `v4-tone-${tone}`, className)}>
+    <div ref={ref} className={cn("v4-glass-card", interactive && "is-interactive", selected && "is-selected", disabled && "is-disabled", `v4-tone-${tone}`, className)}>
       {children}
     </div>
   );
-}
+});
 
 type SelectControlProps = SelectHTMLAttributes<HTMLSelectElement> & {
   label: string;

@@ -483,3 +483,11 @@ Neon Shrine / 东方赛博朋克数据中台。
 - Team & Owners 和 Issue Owner 不得使用真实人名或随机人名，必须显示团队负责人角色。
 - 每个 Sidebar 页面和 Workflow 页面都必须有内容、有状态、有交互。
 - 每次修改必须检查悟空 + 钟馗 + Dark + Light 四种状态。
+
+## V4 Evidence Trace and Tag Overflow Anti-Regression
+
+- Evidence Trace / 证据引用类卡片通常包含长评论、长数据边界说明和多枚语义标签，不得直接复用默认“两列正文 + 右侧标签”的 InfoList 布局。
+- 证据引用卡片必须使用“正文在上、标签在下”的单列布局；标签区域必须在卡片内容流内换行，不得绝对定位、不得放在固定宽度右侧列、不得覆盖下一条卡片。
+- 证据引用面板标题右侧标签也必须允许换行，不能因为 PanelHeader 的 nowrap 导致右侧标签被裁切。
+- 所有标签容器必须设置 min-width: 0、max-width: 100%、flex-wrap: wrap；单个标签必须 max-width 受控并允许 ellipsis。
+- 每次修改 Evidence Trace、InfoList、StatusChip、PanelHeader 或 v4-signal-tags 后，必须检查证据引用列表的长文本样本，确认标签不横向溢出、不纵向覆盖下一张卡片、不被滚动容器裁掉。

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -12,6 +12,7 @@ import {
   Legend,
   Line,
   LineChart,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Scatter,
@@ -642,7 +643,7 @@ function WorkspacePage({ activeView, project, selectedIssue, selectedOwner, sele
       {activeView === "content" ? <ContentWorkspace project={project} onOpen={onViewChange} /> : null}
       {activeView === "feedback" ? feedbackDisabled ? <DisabledFeedback project={project} /> : <FeedbackWorkspace project={project} selectedSegment={selectedSegment} onOpen={onViewChange} onSegmentOpen={onSegmentOpen} onSegmentSelect={onSegmentSelect} /> : null}
       {activeView === "owners" ? <OwnersWorkspace project={project} selectedOwner={selectedOwner} activeRoleOwner={activeRoleOwner} onOwnerSelect={onOwnerSelect} /> : null}
-      {activeView === "report" ? <ReportWorkspace project={project} selectedSegment={selectedSegment} onOpen={onViewChange} onActionOpen={onActionOpen} onSegmentOpen={onSegmentOpen} onSegmentSelect={onSegmentSelect} /> : null}
+      {activeView === "report" ? <ReportWorkspace project={project} onActionOpen={onActionOpen} /> : null}
       {activeView === "settings" ? <SettingsWorkspace project={project} /> : null}
     </section>
   );
@@ -715,7 +716,9 @@ function AnalyticsWorkspace({ project, selectedSegment, onOpen, onSegmentOpen, o
     <div className="v4-workspace-grid v4-analytics-workspace">
       <MarketingKpiPanel project={project} />
       <MarketingCurveCard project={project} />
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="accent">
+      <PlayerValueDecisionQuadrantCard project={project} onOpen={onOpen} />
+      <FeedbackEntryCard project={project} selectedSegment={selectedSegment} onOpen={onOpen} onSegmentOpen={onSegmentOpen} />
+      <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-analytics-trend-card" tone="accent">
         <PanelHeader eyebrow="Trend" title={project.id === "wukong" ? "评论量与推荐率趋势" : "预发行动能趋势"} chips={<StatusChip source={project.lifecycle === "launched" ? "real" : "mock"} />} />
         <ResponsiveContainer width="100%" height={250}>
           <LineChart data={project.analytics.reviewTrend} margin={{ top: 12, right: 18, left: -18, bottom: 4 }}>
@@ -728,7 +731,7 @@ function AnalyticsWorkspace({ project, selectedSegment, onOpen, onSegmentOpen, o
           </LineChart>
         </ResponsiveContainer>
       </GlassCard>
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="gold">
+      <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-analytics-volume-card" tone="gold">
         <PanelHeader eyebrow="Volume" title={project.id === "wukong" ? "评论量 / 不推荐线索" : "风险处理趋势"} chips={<StatusChip source={project.lifecycle === "launched" ? "derived" : "mock"} />} />
         <ResponsiveContainer width="100%" height={230}>
           <BarChart data={project.analytics.reviewTrend} margin={{ top: 12, right: 18, left: -18, bottom: 4 }}>
@@ -742,14 +745,61 @@ function AnalyticsWorkspace({ project, selectedSegment, onOpen, onSegmentOpen, o
           </BarChart>
         </ResponsiveContainer>
       </GlassCard>
-      <DistributionCard title={project.id === "wukong" ? "主题分布" : "传播机会分布"} data={project.analytics.topicDistribution} tone="purple" />
-      <DistributionCard title={project.id === "wukong" ? "问题分布" : "风险类型分布"} data={project.analytics.issueDistribution} tone="red" />
-      <DistributionCard title={project.id === "wukong" ? "情绪 / 推荐分布" : "信号方向"} data={project.analytics.sentimentDistribution} tone={project.id === "wukong" ? "jade" : "red"} />
-      <DistributionCard title={project.id === "wukong" ? "游戏时长分布" : "未来反馈接入"} data={project.analytics.playtimeDistribution} tone="gold" />
+      <DistributionCard className="v4-analytics-topic-card" title={project.id === "wukong" ? "主题分布" : "传播机会分布"} data={project.analytics.topicDistribution} tone="purple" />
+      <DistributionCard className="v4-analytics-issue-card" title={project.id === "wukong" ? "问题分布" : "风险类型分布"} data={project.analytics.issueDistribution} tone="red" />
+      <DistributionCard className="v4-analytics-sentiment-card" title={project.id === "wukong" ? "情绪 / 推荐分布" : "信号方向"} data={project.analytics.sentimentDistribution} tone={project.id === "wukong" ? "jade" : "red"} />
+      <DistributionCard className="v4-analytics-playtime-card" title={project.id === "wukong" ? "游戏时长分布" : "未来反馈接入"} data={project.analytics.playtimeDistribution} tone="gold" />
       <PlaytimeSentimentScatter project={project} variant="full" onOpen={onOpen} />
       <PlayerStrategyQuadrant project={project} variant="full" selectedSegment={selectedSegment} onSegmentSelect={onSegmentSelect} onSegmentOpen={onSegmentOpen} />
       <DataQualityCard project={project} />
     </div>
+  );
+}
+
+function FeedbackEntryCard({ project, selectedSegment, onOpen, onSegmentOpen }: { project: V4ProjectConfig; selectedSegment: "全部" | V4PlayerSegmentId; onOpen: (view: V4NavKey) => void; onSegmentOpen: (segment: V4PlayerSegmentId, target?: V4NavKey) => void }) {
+  const disabledReason = project.disabledModules.feedback;
+  const sampleKpi = project.kpis.find((item) => item.key === "sample");
+  const recommendKpi = project.kpis.find((item) => item.key === "sentiment");
+  const negativeKpi = project.kpis.find((item) => item.key === "negative" || item.key === "issues");
+  const liveQuadrants = project.analytics.quadrants.filter((item) => item.id !== "future" && !item.disabledReason);
+  const selectedQuadrant = selectedSegment === "全部" ? liveQuadrants[0] : liveQuadrants.find((item) => item.id === selectedSegment) ?? liveQuadrants[0];
+  const topTopics = project.analytics.topicDistribution.slice(0, 3).map((item) => item.label).join(" / ") || "等待接入";
+  const canOpenFeedback = !disabledReason;
+  const source = project.lifecycle === "launched" ? "real" : "future";
+
+  return (
+    <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-feedback-entry-card" tone={canOpenFeedback ? "jade" : "disabled"} disabled={!canOpenFeedback}>
+      <PanelHeader
+        eyebrow="Player Feedback"
+        title="玩家反馈分析入口"
+        action={canOpenFeedback ? "进入玩家反馈" : "数据资产"}
+        onAction={() => onOpen(canOpenFeedback ? "feedback" : "settings")}
+        chips={<><StatusChip source={source} />{selectedQuadrant ? <TagChip tag={getV4Tag("category", selectedQuadrant.title)} /> : <TagChip tag={getV4Tag("availability", canOpenFeedback ? "available" : "unavailable")} />}</>}
+      />
+      <div className="v4-feedback-entry-grid">
+        <button type="button" className="v4-feedback-entry-tile v4-tone-jade" onClick={() => onOpen("feedback")} disabled={!canOpenFeedback}>
+          <small>样本池</small>
+          <strong>{sampleKpi?.value ?? project.feedback.length.toLocaleString("zh-CN")}</strong>
+          <span>{canOpenFeedback ? "查看真实评论样本与主题筛选" : disabledReason}</span>
+        </button>
+        <button type="button" className="v4-feedback-entry-tile v4-tone-red" onClick={() => onOpen("issues")} disabled={!canOpenFeedback}>
+          <small>负向线索</small>
+          <strong>{negativeKpi?.value ?? "--"}</strong>
+          <span>进入问题与工单中心定位风险</span>
+        </button>
+        <button type="button" className="v4-feedback-entry-tile v4-tone-gold" onClick={() => selectedQuadrant && onSegmentOpen(selectedQuadrant.id as V4PlayerSegmentId, "feedback")} disabled={!canOpenFeedback || !selectedQuadrant}>
+          <small>四象限筛选</small>
+          <strong>{selectedQuadrant?.title ?? "未启用"}</strong>
+          <span>{selectedQuadrant ? `${selectedQuadrant.count.toLocaleString("zh-CN")} 条 · ${selectedQuadrant.share.toFixed(1)}%` : "等待玩家反馈接入"}</span>
+        </button>
+        <button type="button" className="v4-feedback-entry-tile v4-tone-cyan" onClick={() => onOpen("analytics")} disabled={!canOpenFeedback}>
+          <small>推荐率</small>
+          <strong>{recommendKpi?.value ?? "--"}</strong>
+          <span>{topTopics}</span>
+        </button>
+      </div>
+      <p className="v4-workspace-note">{canOpenFeedback ? "玩家反馈页承载完整样本、四象限筛选、关联问题和社区动作；数据分析页只保留入口与摘要，避免重复占用管理层摘要空间。" : "预发行项目不展示悟空玩家评论，需接入试玩反馈、媒体试玩或上线后评论后启用。"}</p>
+    </GlassCard>
   );
 }
 
@@ -794,6 +844,78 @@ function MarketingCurveCard({ project }: { project: V4ProjectConfig }) {
   );
 }
 
+function PlayerValueDecisionQuadrantCard({ project, onOpen }: { project: V4ProjectConfig; onOpen: (view: V4NavKey) => void }) {
+  const points = project.analytics.scatterPoints;
+  const disabledReason = project.analytics.quadrants.find((item) => item.disabledReason)?.disabledReason ?? project.disabledModules.feedback;
+  const chartPoints = useMemo(() => points.slice(0, 48).map((point) => ({ ...point, plotPlaytimeHours: Math.min(point.playtimeHours, 40) })), [points]);
+  const legendTopics = useMemo(() => Array.from(new Set(points.map((point) => point.topic))).slice(0, 7), [points]);
+  const [selectedPointId, setSelectedPointId] = useState(chartPoints[0]?.id ?? "");
+
+  useEffect(() => {
+    setSelectedPointId(chartPoints[0]?.id ?? "");
+  }, [chartPoints, project.id]);
+
+  if (disabledReason || !chartPoints.length) {
+    return (
+      <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-player-value-card" tone="disabled" disabled>
+        <PanelHeader eyebrow="Player Value Quadrant" title="玩家价值决策四象限" chips={<><StatusChip source="future" /><TagChip tag={getV4Tag("availability", "unavailable")} /></>} />
+        <div className="v4-chart-disabled">
+          <p className="v4-disabled-copy">{disabledReason ?? "当前项目未接入真实玩家反馈，不能展示玩家价值决策四象限。"}</p>
+          <p className="v4-disabled-copy">接入条件：正式评论、试玩反馈或问卷样本进入数据池后启用。</p>
+        </div>
+      </GlassCard>
+    );
+  }
+
+  return (
+    <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-player-value-card" tone="cyan">
+      <PanelHeader
+        eyebrow="Player Value Quadrant"
+        title="玩家价值决策四象限"
+        action="进入玩家反馈"
+        onAction={() => onOpen("feedback")}
+        chips={<StatusChip source="derived" />}
+      />
+      <div className="v4-value-quadrant-legend" aria-label="玩家评论主题颜色">
+        {legendTopics.map((topic) => (
+          <span key={topic}><i style={{ background: topicColor(topic) }} />{topic}</span>
+        ))}
+      </div>
+      <div className="v4-value-quadrant-chart" role="img" aria-label="玩家价值决策四象限，X 轴为游戏时长，Y 轴为评论情绪分">
+        <span className="v4-value-quadrant-label is-initial">初始好感用户</span>
+        <span className="v4-value-quadrant-label is-core">核心口碑用户</span>
+        <span className="v4-value-quadrant-label is-churn">早期流失风险</span>
+        <span className="v4-value-quadrant-label is-deep">深度反馈用户</span>
+        <span className="v4-value-axis-note is-y">Y 轴：评论情绪分（-1 负向 / +1 正向）</span>
+        <span className="v4-value-axis-note is-x">X 轴：游戏时长（小时，40h 封顶显示）</span>
+        <ResponsiveContainer width="100%" height="100%">
+          <ScatterChart margin={{ top: 24, right: 18, bottom: 28, left: -2 }}>
+            <CartesianGrid stroke="var(--v4-chart-grid)" strokeDasharray="3 3" />
+            <ReferenceArea x1={0} x2={10} y1={0} y2={1} fill="var(--v4-value-positive-area)" stroke="none" />
+            <ReferenceArea x1={10} x2={40} y1={0} y2={1} fill="var(--v4-value-core-area)" stroke="none" />
+            <ReferenceArea x1={0} x2={10} y1={-1} y2={0} fill="var(--v4-value-risk-area)" stroke="none" />
+            <ReferenceArea x1={10} x2={40} y1={-1} y2={0} fill="var(--v4-value-deep-area)" stroke="none" />
+            <XAxis type="number" dataKey="plotPlaytimeHours" name="游戏时长" unit="h" domain={[0, 40]} ticks={[0, 10, 20, 30, 40]} tick={{ fill: "var(--v4-text-muted)", fontSize: 10 }} axisLine={false} tickLine={false} />
+            <YAxis type="number" dataKey="sentimentScore" name="情绪分" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={{ fill: "var(--v4-text-muted)", fontSize: 10 }} axisLine={false} tickLine={false} />
+            <ZAxis type="number" dataKey="reviewCount" range={[50, 420]} />
+            <ReferenceLine x={10} stroke="var(--v4-border-strong)" strokeDasharray="5 5" />
+            <ReferenceLine y={0} stroke="var(--v4-border-strong)" strokeDasharray="5 5" />
+            <Tooltip cursor={{ strokeDasharray: "3 3" }} content={<SegmentTooltip />} />
+            <Scatter data={chartPoints} onClick={(entry: unknown) => {
+              const payload = (entry as { payload?: PlayerSegmentPoint }).payload;
+              if (payload) setSelectedPointId(payload.id);
+            }}>
+              {chartPoints.map((point) => (
+                <Cell key={point.id} fill={topicColor(point.topic)} stroke={selectedPointId === point.id ? "var(--v4-text)" : topicColor(point.topic)} strokeWidth={selectedPointId === point.id ? 2 : 1} />
+              ))}
+            </Scatter>
+          </ScatterChart>
+        </ResponsiveContainer>
+      </div>
+    </GlassCard>
+  );
+}
+
 type SegmentChartVariant = "summary" | "full" | "filter";
 
 function PlaytimeSentimentScatter({ project, variant, onOpen }: { project: V4ProjectConfig; variant: Exclude<SegmentChartVariant, "filter">; onOpen: (view: V4NavKey) => void }) {
@@ -808,7 +930,7 @@ function PlaytimeSentimentScatter({ project, variant, onOpen }: { project: V4Pro
 
   if (disabledReason || !points.length) {
     return (
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="disabled" disabled>
+      <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-analytics-scatter-card" tone="disabled" disabled>
         <PanelHeader eyebrow="Scatter" title="时长 × 情绪散点图" chips={<><TagChip tag={getV4Tag("source", "future")} /><TagChip tag={getV4Tag("availability", "unavailable")} /></>} />
         <div className="v4-chart-disabled">
           <p className="v4-disabled-copy">{disabledReason ?? "当前项目暂无可用于散点图的玩家反馈数据。"}</p>
@@ -819,7 +941,7 @@ function PlaytimeSentimentScatter({ project, variant, onOpen }: { project: V4Pro
   }
 
   return (
-    <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="accent">
+    <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-analytics-scatter-card" tone="accent">
       <PanelHeader eyebrow="Playtime Sentiment Scatter" title="时长 × 情绪散点图" chips={<><StatusChip source="derived" /><TagChip tag={getV4Tag("workflow", "feedback")} /></>} />
       <div className={cn("v4-scatter-chart", `is-${variant}`)}>
         <ResponsiveContainer width="100%" height="100%">
@@ -974,6 +1096,17 @@ function segmentColor(segment: V4PlayerSegmentId): string {
   return "var(--v4-accent)";
 }
 
+function topicColor(topic: string): string {
+  if (topic.includes("价格") || topic.includes("购买")) return "var(--v4-topic-price)";
+  if (topic.includes("其他")) return "var(--v4-topic-other)";
+  if (topic.includes("内容") || topic.includes("期待")) return "var(--v4-topic-content)";
+  if (topic.includes("剧情") || topic.includes("文化")) return "var(--v4-topic-story)";
+  if (topic.includes("性能") || topic.includes("优化")) return "var(--v4-topic-performance)";
+  if (topic.includes("战斗") || topic.includes("体验")) return "var(--v4-topic-combat)";
+  if (topic.includes("美术") || topic.includes("音乐")) return "var(--v4-topic-art)";
+  return "var(--v4-topic-other)";
+}
+
 function segmentPointStyle(point: PlayerSegmentPoint): CSSProperties {
   const maxPlaytime = 55;
   const left = point.playtimeHours <= 10
@@ -1025,7 +1158,7 @@ function QuadrantCard({ item, selected }: { item: V4Quadrant; selected?: boolean
 
 function DataQualityCard({ project }: { project: V4ProjectConfig }) {
   return (
-    <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="slate">
+    <GlassCard className="v4-workspace-card v4-workspace-card-xl v4-data-quality-card" tone="slate">
       <PanelHeader eyebrow="Data Quality" title="数据质量与边界" chips={<StatusChip source={project.lifecycle === "launched" ? "real" : "future"} />} />
       <InfoList items={project.analytics.qualityNotes.map((item) => ({ title: item.title, detail: item.detail, source: item.source }))} />
     </GlassCard>
@@ -1505,9 +1638,10 @@ function FilterDropdown({ label, summary, options, selected, open, onOpenChange,
 }
 
 function IssueWorkspace({ project, selectedIssue, selectedActionId, activeRoleOwner, selectedSegment, onIssueSelect, onOpen, onActionOpen }: { project: V4ProjectConfig; selectedIssue: V4Issue; selectedActionId: string; activeRoleOwner?: V4Owner; selectedSegment: "全部" | V4PlayerSegmentId; onIssueSelect: (id: string) => void; onOpen: (view: V4NavKey) => void; onActionOpen: (actionId?: string) => void }) {
+  const [selectedOwners, setSelectedOwners] = useState<string[]>([]);
   const [selectedPriorities, setSelectedPriorities] = useState<V4Priority[]>([]);
   const [selectedSeverities, setSelectedSeverities] = useState<V4Severity[]>([]);
-  const [openFilter, setOpenFilter] = useState<"priority" | "severity" | null>(null);
+  const [openFilter, setOpenFilter] = useState<"owner" | "priority" | "severity" | null>(null);
   const workflowRule = resolveIssueWorkflow(selectedIssue);
   const workflowDisabled = isIssueWorkflowDisabled(workflowRule.routeKey, project.disabledModules);
   const directRelatedActions = project.actions.filter((item) =>
@@ -1525,16 +1659,21 @@ function IssueWorkspace({ project, selectedIssue, selectedActionId, activeRoleOw
     const action = project.actions.find((candidate) => candidate.relatedIssueId === item.id || candidate.id === item.relatedActionId);
     return item.quadrantId === selectedSegment || action?.relatedQuadrantId === selectedSegment;
   });
+  const owners = Array.from(new Set(segmentIssues.map((item) => item.owner).filter(Boolean)));
   const visibleIssues = prioritizeByOwner(segmentIssues.filter((item) =>
+    (selectedOwners.length === 0 || selectedOwners.includes(item.owner)) &&
     (selectedPriorities.length === 0 || selectedPriorities.includes(item.priority)) &&
     (selectedSeverities.length === 0 || selectedSeverities.includes(item.severity)),
   ), activeRoleOwner, issueOwnerText);
+  const toggleOwner = (owner: string) => setSelectedOwners((current) => current.includes(owner) ? current.filter((item) => item !== owner) : [...current, owner]);
   const togglePriority = (priority: V4Priority) => setSelectedPriorities((current) => current.includes(priority) ? current.filter((item) => item !== priority) : [...current, priority]);
   const toggleSeverity = (severity: V4Severity) => setSelectedSeverities((current) => current.includes(severity) ? current.filter((item) => item !== severity) : [...current, severity]);
+  const ownerSummary = selectedOwners.length === 0 ? "全部负责人" : `${selectedOwners.length} 个负责人`;
   const prioritySummary = selectedPriorities.length === 0 ? "全部优先级" : `${selectedPriorities.length} 个优先级`;
   const severitySummary = selectedSeverities.length === 0 ? "全部影响" : `${selectedSeverities.length} 个影响等级`;
 
   useEffect(() => {
+    setSelectedOwners([]);
     setSelectedPriorities([]);
     setSelectedSeverities([]);
     setOpenFilter(null);
@@ -1545,6 +1684,16 @@ function IssueWorkspace({ project, selectedIssue, selectedActionId, activeRoleOw
       <GlassCard className="v4-workspace-card" tone="red">
         <PanelHeader eyebrow="Issue List" title="问题列表" chips={<><StatusChip source={project.lifecycle === "launched" ? "derived" : "mock"} />{activeRoleOwner ? <StatusChip tone="cyan">{activeRoleOwner.role}</StatusChip> : null}</>} />
         <div className="v4-filter-toolbar">
+          <FilterDropdown
+            label="负责人"
+            summary={ownerSummary}
+            options={owners.map((owner) => ({ value: owner, label: owner }))}
+            selected={selectedOwners}
+            open={openFilter === "owner"}
+            onOpenChange={(open) => setOpenFilter(open ? "owner" : null)}
+            onToggle={toggleOwner}
+            onClear={() => setSelectedOwners([])}
+          />
           <FilterDropdown
             label="优先级"
             summary={prioritySummary}
@@ -1675,8 +1824,16 @@ function RelatedActionTickets({ actions, selectedActionId, onSelect }: { actions
     </div>
   );
 }
+const ticketStatusOptions: V4IssueStatus[] = ["pending", "assigned", "validating", "processing", "responded", "watching", "review", "closed"];
+
 function ActionDetail({ item, onOpen }: { item: V4ActionItem; onOpen: (view: V4NavKey) => void }) {
   const routeKey = routeForWorkflow(item.workflowId);
+  const [detailStatus, setDetailStatus] = useState<V4IssueStatus>(item.status);
+
+  useEffect(() => {
+    setDetailStatus(item.status);
+  }, [item.id, item.status]);
+
   const sourceLabel = v4TagLabels.source[item.sourceType];
   const sourceKind = item.sourceType === "real" ? "真实评论证据" : item.sourceType === "derived" ? "Steam 样本派生证据" : item.sourceType === "mock" ? "Mock 演示证据" : item.sourceType === "future" ? "未来接入占位" : "公开参考信号";
   const reviewMeta = [
@@ -1691,7 +1848,7 @@ function ActionDetail({ item, onOpen }: { item: V4ActionItem; onOpen: (view: V4N
     { label: "工单 ID", value: item.id },
     { label: "关联对象", value: `${projectLabel} · Issue ${item.sourceIssueId}` },
     { label: "关联工作流", value: `${workflowLabels[item.workflowId]} · ${routeKey}` },
-    { label: "负责人 / 状态", value: `${item.ownerRole} · ${v4TagLabels.status[item.status]} · ${item.dueLabel}` },
+    { label: "负责人 / 状态", value: `${item.ownerRole} · ${v4TagLabels.status[detailStatus]} · ${item.dueLabel}` },
     { label: "优先级 / 影响", value: `${v4TagLabels.priority[item.priority]} · ${v4TagLabels.severity[item.severity]}` },
     { label: sourceKind, value: `${sourceLabel} · ${item.evidenceSource}` },
     { label: "源 Insight", value: item.sourceInsightId },
@@ -1706,9 +1863,20 @@ function ActionDetail({ item, onOpen }: { item: V4ActionItem; onOpen: (view: V4N
             <small>{item.id} · {workflowLabels[item.workflowId]}</small>
             <strong>{item.finding}</strong>
           </span>
-          <span className="v4-signal-tags">
-            <TagChip tag={getV4Tag("status", item.status)} />
-            <TagChip tag={getV4Tag("source", item.sourceType)} />
+          <span className="v4-ticket-status-control">
+            <TagChip tag={getV4Tag("status", detailStatus)} />
+            <label>
+              <span>切换状态</span>
+              <select
+                value={detailStatus}
+                onChange={(event) => setDetailStatus(event.target.value as V4IssueStatus)}
+                aria-label="切换工单状态"
+              >
+                {ticketStatusOptions.map((status) => (
+                  <option key={status} value={status}>{v4TagLabels.status[status]}</option>
+                ))}
+              </select>
+            </label>
           </span>
         </header>
         <div className="v4-ticket-field-grid">
@@ -1738,7 +1906,8 @@ function ActionDetail({ item, onOpen }: { item: V4ActionItem; onOpen: (view: V4N
           <OwnerRoleChip role={item.ownerRole} />
           <TagChip tag={getV4Tag("severity", item.severity)} />
           <TagChip tag={getV4Tag("priority", item.priority)} />
-          <TagChip tag={getV4Tag("workflow", routeKey)} />
+          <TagChip tag={getV4Tag("status", detailStatus)} />
+          <TagChip tag={getV4Tag("source", item.sourceType)} />
         </div>
       </article>
       <div className="v4-action-buttons">
@@ -1768,7 +1937,6 @@ function ActionWorkbench({ project, selectedActionId: externalSelectedActionId, 
     .map((status) => ({ status, actions: filteredActions.filter((item) => item.status === status) }))
     .filter((group) => group.actions.length > 0);
   const selectedAction = filteredActions.find((item) => item.id === selectedActionId) ?? filteredActions[0] ?? project.actions[0];
-  const relatedIssue = selectedAction?.relatedIssueId ? project.issues.find((item) => item.id === selectedAction.relatedIssueId) : undefined;
   const relatedReport = selectedAction?.relatedReportId ? project.reports.find((item) => item.id === selectedAction.relatedReportId) : project.reports.find((item) => item.kind === "action");
   const statusFilterLabel = selectedStatuses.length === 0 ? "全部状态" : `${selectedStatuses.length} 个状态`;
   const priorityFilterLabel = selectedPriorities.length === 0 ? "全部优先级" : `${selectedPriorities.length} 个优先级`;
@@ -1848,20 +2016,8 @@ function ActionWorkbench({ project, selectedActionId: externalSelectedActionId, 
         </div>
       </GlassCard>
       <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="accent">
-        <PanelHeader eyebrow="Ticket Detail" title="工单详情" chips={selectedAction ? <TagChip tag={getV4Tag("workflow", routeForWorkflow(selectedAction.workflowId))} /> : null} />
+        <PanelHeader eyebrow="Ticket Detail" title="工单详情" />
         {selectedAction ? <ActionDetail item={selectedAction} onOpen={onOpen} /> : <p className="v4-empty-state">暂无行动工单。</p>}
-      </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="red">
-        <PanelHeader eyebrow="Related Issue" title="关联 Issue" action="问题与工单" onAction={() => onOpen("issues")} />
-        {selectedAction ? <InfoList items={[
-          { title: relatedIssue?.title ?? selectedAction.sourceIssueId, detail: relatedIssue?.evidence ?? selectedAction.evidence, source: relatedIssue?.source ?? selectedAction.sourceType },
-          { title: "评论 / 证据摘录", detail: selectedAction.sourceCommentExcerpt, source: selectedAction.sourceType },
-          { title: "建议动作", detail: relatedIssue?.action ?? selectedAction.action, source: relatedIssue?.source ?? selectedAction.sourceType },
-        ]} /> : <InfoList items={project.issues.slice(0, 2).map((item) => ({ title: item.title, detail: item.action, source: item.source }))} />}
-      </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="cyan">
-        <PanelHeader eyebrow="Owner Role" title="负责人角色" action="团队责任" onAction={() => onOpen("owners")} />
-        <InfoList items={project.owners.filter((owner) => selectedAction ? selectedAction.ownerRole.includes(owner.role) || owner.collaborators.some((role) => selectedAction.ownerRole.includes(role)) : true).slice(0, 3).map((owner) => ({ title: owner.role, detail: `${owner.responsibility} · ${owner.progress}%`, source: project.lifecycle === "launched" ? "derived" : "mock" }))} />
       </GlassCard>
       <GlassCard className="v4-workspace-card" tone="purple">
         <PanelHeader eyebrow="Related Routes" title="关联路由" />
@@ -1871,13 +2027,66 @@ function ActionWorkbench({ project, selectedActionId: externalSelectedActionId, 
           { title: "报告", detail: selectedAction.relatedReportId ?? "待复盘生成", source: relatedReport?.source ?? selectedAction.sourceType },
         ]} /> : null}
       </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="purple">
-        <PanelHeader eyebrow="Review" title="复盘与摘要" action="管理层摘要" onAction={() => onOpen("report")} />
-        <InfoList items={[{ title: relatedReport?.title ?? "待复盘", detail: relatedReport?.summary ?? selectedAction?.reviewResult ?? "待进入管理层摘要复盘。", source: relatedReport?.source ?? "mock" }]} />
+      <GlassCard className="v4-workspace-card v4-manual-review-card" tone="purple">
+        <PanelHeader eyebrow="Review Input" title="复盘录入" chips={<StatusChip source="mock">手动录入</StatusChip>} />
+        <ManualReviewInput action={selectedAction} />
       </GlassCard>
     </div>
   );
 }
+
+function ManualReviewInput({ action }: { action?: V4ActionItem }) {
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewBody, setReviewBody] = useState("");
+  const [drafts, setDrafts] = useState<Array<{ id: string; title: string; body: string; createdAt: string }>>([]);
+  const canSubmit = reviewTitle.trim().length > 0 || reviewBody.trim().length > 0;
+
+  const addDraft = () => {
+    if (!canSubmit) return;
+    const now = new Date();
+    setDrafts((current) => [
+      {
+        id: `${action?.id ?? "review"}-${now.getTime()}`,
+        title: reviewTitle.trim() || `复盘草稿 · ${action?.id ?? "未关联工单"}`,
+        body: reviewBody.trim() || "待补充复盘内容。",
+        createdAt: now.toLocaleString("zh-CN", { hour12: false }),
+      },
+      ...current,
+    ]);
+    setReviewTitle("");
+    setReviewBody("");
+  };
+
+  return (
+    <div className="v4-manual-review">
+      <div className="v4-manual-review-context">
+        <span><small>关联工单</small><strong>{action ? `${action.id} · ${action.finding}` : "未选择工单"}</strong></span>
+        <span><small>建议复盘方向</small><strong>{action?.reviewResult ?? "记录事实、判断、行动、责任人、阻塞项和下次检查时间。"}</strong></span>
+      </div>
+      <label className="v4-review-input-field">
+        <span>复盘标题</span>
+        <input value={reviewTitle} onChange={(event) => setReviewTitle(event.target.value)} placeholder="例如：性能负评复核 · 本周复盘" />
+      </label>
+      <label className="v4-review-input-field">
+        <span>复盘内容</span>
+        <textarea value={reviewBody} onChange={(event) => setReviewBody(event.target.value)} placeholder="手动记录：事实 / 判断 / 采取行动 / 责任人 / 阻塞项 / 下次复核时间。" rows={5} />
+      </label>
+      <div className="v4-manual-review-actions">
+        <button type="button" className="v4-inline-action" disabled={!canSubmit} onClick={addDraft}>添加复盘内容</button>
+        <StatusChip source="mock">本地草稿</StatusChip>
+      </div>
+      <div className="v4-manual-review-drafts" aria-label="复盘草稿列表">
+        {drafts.length ? drafts.map((draft) => (
+          <article key={draft.id} className="v4-manual-review-draft">
+            <span><strong>{draft.title}</strong><small>{draft.createdAt}</small></span>
+            <p>{draft.body}</p>
+          </article>
+        )) : <p className="v4-empty-state">暂无复盘内容。请在上方手动录入本次处理结论、后续行动和复盘沉淀。</p>}
+      </div>
+    </div>
+  );
+}
+
 function ContentWorkspace({ project, onOpen }: { project: V4ProjectConfig; onOpen: (view: V4NavKey) => void }) {
   const contentActions = project.actions.filter((item) => item.routeKey === "content" || /FAQ|Brief|KOL|UGC|内容|文化|素材|解释/.test(`${item.finding} ${item.action} ${item.nextStep}`));
   const contentReports = project.reports.filter((item) => item.kind === "opportunity" || /内容|Brief|KOL|UGC|文化|素材/.test(`${item.title} ${item.summary}`));
@@ -1897,11 +2106,11 @@ function ContentWorkspace({ project, onOpen }: { project: V4ProjectConfig; onOpe
           <InfoList items={section.items} />
         </GlassCard>
       ))}
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="slate">
-        <PanelHeader eyebrow="Boundary" title="内容管理边界" />
-        <p className="v4-workspace-note">内容管理只生成 FAQ、Brief、KOL、UGC、社区解释和发行素材机会；任何 Mock / Future 项都必须保留数据边界，不得包装成真实业务结论。</p>
-        <div className="v4-settings-tags"><TagChip tag={getV4Tag("source", project.lifecycle === "launched" ? "derived" : "mock")} /><TagChip tag={getV4Tag("projectStage", project.lifecycle)} /></div>
-      </GlassCard>
+      <div className="v4-workspace-footnote" aria-label="内容管理边界说明">
+        <strong>内容管理边界</strong>
+        <span>只生成 FAQ、Brief、KOL、UGC、社区解释和发行素材机会；Mock / Future 项保留数据边界，不包装成真实业务结论。</span>
+        <span className="v4-footnote-tags"><TagChip tag={getV4Tag("source", project.lifecycle === "launched" ? "derived" : "mock")} /><TagChip tag={getV4Tag("projectStage", project.lifecycle)} /></span>
+      </div>
     </div>
   );
 }
@@ -2064,20 +2273,25 @@ const raciRoleMeta: Record<RaciRole, { title: string; detail: string; tone: V4To
 function OwnersWorkspace({ project, selectedOwner, activeRoleOwner, onOwnerSelect }: { project: V4ProjectConfig; selectedOwner: V4Owner; activeRoleOwner?: V4Owner; onOwnerSelect: (id: string) => void }) {
   const [selectedOwnerIds, setSelectedOwnerIds] = useState<string[]>([]);
   const raciScenarios = buildRaciScenarios(project);
-  const [selectedRaciId, setSelectedRaciId] = useState(raciScenarios[0]?.id ?? "");
+  const [selectedRaciId, setSelectedRaciId] = useState("");
   const activeOwners = selectedOwnerIds.length ? project.owners.filter((owner) => selectedOwnerIds.includes(owner.id)) : prioritizeOwners(project.owners, activeRoleOwner);
   const activeRoles = new Set(activeOwners.map((owner) => owner.role));
   const teamActions = project.actions.filter((item) => activeOwners.some((owner) => item.ownerRole.includes(owner.role) || owner.collaborators.some((role) => item.ownerRole.includes(role))));
   const ownerActions = teamActions.length ? teamActions : project.actions.filter((item) => item.ownerRole.includes(selectedOwner.role) || selectedOwner.collaborators.some((role) => item.ownerRole.includes(role))).slice(0, 4);
   const teamIssues = project.issues.filter((issue) => activeOwners.some((owner) => issue.owner.includes(owner.role.slice(0, 2)) || owner.role.includes(issue.owner.slice(0, 2))));
   const teamSections = getTeamReviewSections(project, activeOwners, teamActions, teamIssues);
-  const selectedRaci = raciScenarios.find((scenario) => scenario.id === selectedRaciId) ?? raciScenarios[0];
+  const selectedRaci = selectedRaciId ? raciScenarios.find((scenario) => scenario.id === selectedRaciId) : undefined;
+  const flowScenario = selectedRaci ?? raciScenarios[0];
   const toggleOwnerFilter = (id: string, exclusive = false) => {
     setSelectedOwnerIds((current) => exclusive ? [id] : current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   };
+  const selectOwnerCard = (id: string) => {
+    onOwnerSelect(id);
+    setSelectedOwnerIds([id]);
+  };
   useEffect(() => {
     setSelectedOwnerIds([]);
-    setSelectedRaciId(buildRaciScenarios(project)[0]?.id ?? "");
+    setSelectedRaciId("");
   }, [project.id]);
   return (
     <div className="v4-workspace-grid v4-workspace-grid-wide v4-owners-workspace">
@@ -2094,7 +2308,7 @@ function OwnersWorkspace({ project, selectedOwner, activeRoleOwner, onOwnerSelec
         </div>
         <div className="v4-owner-grid v4-owner-grid-workspace">
           {activeOwners.map((ownerItem) => (
-            <button key={ownerItem.id} type="button" className={cn("v4-owner-card", selectedOwner.id === ownerItem.id && "is-selected", activeRoleOwner?.id === ownerItem.id && "is-role-active", ownerItem.status === "at_risk" && "is-risk")} onClick={() => onOwnerSelect(ownerItem.id)}>
+            <button key={ownerItem.id} type="button" className={cn("v4-owner-card", selectedOwnerIds.includes(ownerItem.id) && "is-selected", activeRoleOwner?.id === ownerItem.id && "is-role-active", ownerItem.status === "at_risk" && "is-risk")} onClick={() => selectOwnerCard(ownerItem.id)}>
               <span className="v4-owner-head"><span className="v4-owner-avatar">{ownerItem.role.slice(0, 1)}</span><span><strong>{ownerItem.role}</strong><small>{ownerItem.roleEn}</small></span></span>
               <span className="v4-owner-name">{ownerItem.responsibility}</span>
               <span className="v4-owner-metrics"><small>{ownerItem.tasks} 项任务</small><strong>{ownerItem.progress}%</strong></span>
@@ -2106,11 +2320,11 @@ function OwnersWorkspace({ project, selectedOwner, activeRoleOwner, onOwnerSelec
       </GlassCard>
       <GlassCard className="v4-workspace-card v4-raci-card" tone="gold">
         <PanelHeader eyebrow="RACI Matrix" title="RACI 责任矩阵" chips={<><StatusChip source={project.lifecycle === "launched" ? "derived" : "mock"} />{selectedOwnerIds.length ? <StatusChip tone="cyan">{activeOwners.length} 个团队</StatusChip> : null}</>} />
-        <RaciMatrix scenarios={raciScenarios} owners={activeOwners} selectedOwner={selectedOwner} selectedScenarioId={selectedRaci.id} onScenarioSelect={setSelectedRaciId} />
+        <RaciMatrix scenarios={raciScenarios} owners={activeOwners} selectedOwner={selectedOwner} selectedScenarioId={selectedRaci?.id ?? ""} onScenarioSelect={setSelectedRaciId} />
       </GlassCard>
       <GlassCard className="v4-workspace-card v4-raci-flow-card" tone="accent">
-        <PanelHeader eyebrow="Scenario Flow" title="常见协作场景流转图" chips={<StatusChip source={selectedRaci.source} />} />
-        <RaciScenarioFlow scenario={selectedRaci} />
+        <PanelHeader eyebrow="Scenario Flow" title="常见协作场景流转图" chips={<><StatusChip source={flowScenario?.source ?? "mock"} />{selectedRaci ? <StatusChip tone="cyan">已选择场景</StatusChip> : null}</>} />
+        {flowScenario ? <RaciScenarioFlow scenario={flowScenario} /> : <p className="v4-empty-state">请选择一个 RACI 场景查看协作流转。</p>}
       </GlassCard>
       <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="red">
         <PanelHeader eyebrow="Owner Actions" title="团队内反馈问题整理" chips={<StatusChip source={project.lifecycle === "launched" ? "derived" : "mock"}>{teamActions.length} 项</StatusChip>} />
@@ -2143,7 +2357,7 @@ function RaciMatrix({ scenarios, owners, selectedOwner, selectedScenarioId, onSc
           {owners.map((owner) => <span key={owner.id}>{owner.role.replace("负责人", "")}</span>)}
         </div>
         {scenarios.map((scenario) => (
-          <button key={scenario.id} type="button" className={cn("v4-raci-row", selectedScenarioId === scenario.id && "is-selected")} style={{ gridTemplateColumns }} onClick={() => onScenarioSelect(scenario.id)}>
+          <button key={scenario.id} type="button" className={cn("v4-raci-row", selectedScenarioId === scenario.id && "is-selected")} style={{ gridTemplateColumns }} onClick={() => onScenarioSelect(selectedScenarioId === scenario.id ? "" : scenario.id)} title="点击选择场景，再次点击取消高亮">
             <span className="v4-raci-scenario"><strong>{scenario.title}</strong><small>{scenario.trigger}</small></span>
             {owners.map((owner) => {
               const mark = scenario.roles[owner.role] ?? inferRaciRole(scenario, owner);
@@ -2181,60 +2395,174 @@ function RaciScenarioFlow({ scenario }: { scenario: RaciScenario }) {
     </div>
   );
 }
-function ReportWorkspace({ project, selectedSegment, onOpen, onActionOpen, onSegmentOpen, onSegmentSelect }: { project: V4ProjectConfig; selectedSegment: "全部" | V4PlayerSegmentId; onOpen: (view: V4NavKey) => void; onActionOpen: (actionId?: string) => void; onSegmentOpen: (segment: V4PlayerSegmentId, target?: V4NavKey) => void; onSegmentSelect: (segment: "全部" | V4PlayerSegmentId) => void }) {
+function findActionForIssue(project: V4ProjectConfig, issue: V4Issue) {
+  return project.actions.find((item) =>
+    item.id === issue.relatedActionId ||
+    item.relatedIssueId === issue.id ||
+    item.sourceIssueId === issue.id ||
+    item.relatedRoutes.issue === issue.id,
+  );
+}
+
+function findActionForIssueId(project: V4ProjectConfig, issueId?: string) {
+  if (!issueId) return undefined;
+  const issue = project.issues.find((item) => item.id === issueId);
+  return issue ? findActionForIssue(project, issue) : project.actions.find((item) =>
+    item.relatedIssueId === issueId ||
+    item.sourceIssueId === issueId ||
+    item.relatedRoutes.issue === issueId,
+  );
+}
+
+function reportActionScore(item: V4ActionItem) {
+  return overviewSeverityRank[item.severity] * 10 + overviewPriorityRank[item.priority];
+}
+
+function findActionForReport(project: V4ProjectConfig, report: V4ReportItem) {
+  const route = resolveReportRoute(report.kind);
+  return project.actions
+    .filter((item) => item.relatedReportId === report.id)
+    .sort((a, b) => reportActionScore(b) - reportActionScore(a))[0]
+    ?? project.actions.find((item) => item.routeKey === route)
+    ?? project.actions.find((item) => item.relatedRoutes.report === report.id);
+}
+
+function reportListTitle(item: V4ReportItem) {
+  if (item.kind === "risk" && item.title.includes("核心")) return item.summary.replace(/。$/, "");
+  if (item.kind === "opportunity" && item.title.includes("核心")) return item.summary.replace(/。$/, "");
+  return item.title;
+}
+
+function ReportWorkspace({ project, onActionOpen }: { project: V4ProjectConfig; onActionOpen: (actionId?: string) => void }) {
   const risks = project.reports.filter((item) => item.kind === "risk");
   const opportunities = project.reports.filter((item) => item.kind === "opportunity");
-  const evidenceActions = project.actions.filter((item) => item.sourceCommentExcerpt).slice(0, 4);
+  const evidenceActions = project.actions.filter((item) => item.sourceCommentExcerpt);
   const reviewActions = project.actions.filter((item) => item.status === "review" || item.relatedReportId).slice(0, 4);
-  const riskItems = [
-    ...risks.map((item) => ({ title: item.title, detail: `${item.summary} 建议：${item.action}`, source: item.source })),
-    ...project.issues.filter((item) => item.priority === "high" || item.severity === "high").slice(0, 3).map((item) => ({ title: item.title, detail: `${item.evidence} 下一步：${item.action}`, source: item.source })),
-    ...project.actions.filter((item) => item.severity === "high" || item.priority === "high").slice(0, 2).map((item) => ({ title: item.finding, detail: `${item.judgment} Owner：${item.ownerRole}`, source: item.sourceType })),
+  const actionPanelRef = useRef<HTMLDivElement>(null);
+  const evidencePanelRef = useRef<HTMLDivElement>(null);
+  const [selectedReportActionId, setSelectedReportActionId] = useState("");
+  const selectedReportAction = project.actions.find((item) => item.id === selectedReportActionId);
+
+  useEffect(() => {
+    setSelectedReportActionId("");
+  }, [project.id]);
+
+  const focusReportAction = (actionId?: string, target: "action" | "evidence" = "action") => {
+    if (!actionId) return;
+    setSelectedReportActionId(actionId);
+    window.setTimeout(() => {
+      (target === "evidence" ? evidencePanelRef.current : actionPanelRef.current)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 0);
+  };
+
+  const riskItems: InfoListItem[] = [
+    ...risks.map((item) => {
+      const relatedActionId = findActionForReport(project, item)?.id;
+      const selected = selectedReportActionId === relatedActionId;
+      return {
+        title: reportListTitle(item),
+        detail: `${item.summary} 建议：${item.action}`,
+        source: item.source,
+        tone: selected ? "red" as V4Tone : "slate" as V4Tone,
+        tags: <><OwnerRoleChip role={item.ownerRole} />{item.status ? <TagChip tag={getV4Tag("status", item.status)} /> : null}</>,
+        selected,
+        onSelect: () => focusReportAction(relatedActionId),
+      };
+    }),
+    ...project.issues.filter((item) => item.priority === "high" || item.severity === "high").slice(0, 3).map((item) => {
+      const selected = selectedReportAction?.relatedIssueId === item.id || selectedReportAction?.sourceIssueId === item.id || selectedReportAction?.id === item.relatedActionId;
+      const rowTone = selected ? severityTone(item.severity) : "slate";
+      const chipTone = severityTone(item.severity);
+      return {
+        title: item.title,
+        detail: `${item.evidence} 下一步：${item.action}`,
+        source: item.source,
+        tone: rowTone as V4Tone,
+        tags: <><StatusChip tone={chipTone}>{v4TagLabels.severity[item.severity]}</StatusChip><OwnerRoleChip role={item.owner} /><TagChip tag={getV4Tag("status", item.status)} /></>,
+        selected,
+        onSelect: () => focusReportAction(findActionForIssue(project, item)?.id),
+      };
+    }),
+    ...project.actions.filter((item) => item.severity === "high" || item.priority === "high").slice(0, 2).map((item) => {
+      const selected = selectedReportActionId === item.id;
+      const rowTone = selected ? severityTone(item.severity) : "slate";
+      const chipTone = severityTone(item.severity);
+      return {
+        title: item.finding,
+        detail: `${item.judgment} Owner：${item.ownerRole}`,
+        source: item.sourceType,
+        tone: rowTone as V4Tone,
+        tags: <><StatusChip tone={chipTone}>{v4TagLabels.severity[item.severity]}</StatusChip><OwnerRoleChip role={item.ownerRole} /><TagChip tag={getV4Tag("status", item.status)} /></>,
+        selected,
+        onSelect: () => focusReportAction(item.id),
+      };
+    }),
   ].slice(0, 5);
-  const opportunityItems = [
-    ...opportunities.map((item) => ({ title: item.title, detail: `${item.summary} 建议：${item.action}`, source: item.source })),
-    ...project.signals.filter((item) => item.sentiment === "positive" || item.category === "community" || item.category === "publishing").slice(0, 3).map((item) => ({ title: item.title, detail: `${item.impact} 建议：${item.action}`, source: item.sourceType })),
-    ...project.actions.filter((item) => item.routeKey === "content" || item.relatedQuadrantId === "core_advocate").slice(0, 2).map((item) => ({ title: item.finding, detail: `${item.action} 下一步：${item.nextStep}`, source: item.sourceType })),
+  const opportunityItems: InfoListItem[] = [
+    ...opportunities.map((item) => {
+      const relatedActionId = findActionForReport(project, item)?.id;
+      const selected = selectedReportActionId === relatedActionId;
+      return {
+        title: reportListTitle(item),
+        detail: `${item.summary} 建议：${item.action}`,
+        source: item.source,
+        tone: selected ? "gold" as V4Tone : "slate" as V4Tone,
+        tags: <><OwnerRoleChip role={item.ownerRole} />{item.status ? <TagChip tag={getV4Tag("status", item.status)} /> : null}</>,
+        selected,
+        onSelect: () => focusReportAction(relatedActionId),
+      };
+    }),
+    ...project.signals.filter((item) => item.sentiment === "positive" || item.category === "community" || item.category === "publishing").slice(0, 3).map((item) => ({
+      title: item.title,
+      detail: `${item.impact} 建议：${item.action}`,
+      source: item.sourceType,
+      tone: "gold" as V4Tone,
+      tags: <><StatusChip tone="jade">{v4TagLabels.category[item.category]}</StatusChip><StatusChip source={item.sourceType} /></>,
+      onSelect: () => focusReportAction(project.actions.find((action) => action.routeKey === "content" || action.routeKey === "signals")?.id),
+    })),
+    ...project.actions.filter((item) => item.routeKey === "content" || item.relatedQuadrantId === "core_advocate").slice(0, 2).map((item) => ({
+      title: item.finding,
+      detail: `${item.action} 下一步：${item.nextStep}`,
+      source: item.sourceType,
+      tone: "gold" as V4Tone,
+      tags: <><OwnerRoleChip role={item.ownerRole} /><TagChip tag={getV4Tag("status", item.status)} /></>,
+      selected: selectedReportActionId === item.id,
+      onSelect: () => focusReportAction(item.id),
+    })),
   ].slice(0, 5);
   return (
     <div className="v4-workspace-grid v4-workspace-grid-wide v4-report-workspace">
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="accent">
-        <PanelHeader eyebrow="Executive Summary" title="管理层摘要" chips={<StatusChip source={project.lifecycle === "launched" ? "derived" : "mock"} />} />
-        <div className="v4-report-grid">
-          {project.reports.map((item) => <ReportCard key={item.id} item={item} onOpen={onOpen} />)}
-        </div>
-      </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="red">
+      <GlassCard className="v4-workspace-card v4-report-risk-card" tone="red">
         <PanelHeader eyebrow="Risk" title="核心风险" />
         <InfoList items={riskItems.length ? riskItems : project.reports.slice(0, 3).map((item) => ({ title: item.title, detail: item.summary, source: item.source }))} />
       </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="gold">
+      <GlassCard className="v4-workspace-card v4-report-opportunity-card" tone="gold">
         <PanelHeader eyebrow="Opportunity" title="核心机会" />
         <InfoList items={opportunityItems.length ? opportunityItems : project.reports.slice(0, 3).map((item) => ({ title: item.title, detail: item.action, source: item.source }))} />
       </GlassCard>
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone={project.id === "wukong" ? "gold" : "disabled"} disabled={project.id !== "wukong"}>
-        <PanelHeader eyebrow="Quadrant Conclusion" title="玩家四象限结论引用" chips={<StatusChip source={project.lifecycle === "launched" ? "derived" : "future"} />} />
-        <PlayerStrategyQuadrant project={project} variant="summary" selectedSegment={selectedSegment} onSegmentSelect={onSegmentSelect} onSegmentOpen={onSegmentOpen} />
-      </GlassCard>
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="accent">
+      <GlassCard ref={actionPanelRef} className="v4-workspace-card v4-workspace-card-xl v4-report-action-card" tone="accent">
         <PanelHeader eyebrow="Finding -> Action" title="核心发现与对应行动" />
         <div className="v4-action-list">
-          {project.actions.map((item) => <ActionPairCard key={item.id} item={item} onActionOpen={onActionOpen} />)}
+          {project.actions.map((item) => <ActionPairCard key={item.id} item={item} selected={item.id === selectedReportActionId} onSelect={() => focusReportAction(item.id, "evidence")} onActionOpen={onActionOpen} />)}
         </div>
       </GlassCard>
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="jade">
-        <PanelHeader eyebrow="Evidence Trace" title="证据引用" action="行动工单" onAction={() => onActionOpen(evidenceActions[0]?.id)} chips={<StatusChip source={project.lifecycle === "launched" ? "real" : "future"} />} />
+      <GlassCard ref={evidencePanelRef} className="v4-workspace-card v4-workspace-card-xl v4-report-evidence-card" tone="jade">
+        <PanelHeader eyebrow="Evidence Trace" title="证据引用" chips={<><StatusChip source={project.lifecycle === "launched" ? "real" : "future"} />{selectedReportAction ? <StatusChip tone={severityTone(selectedReportAction.severity)}>已关联行动</StatusChip> : null}</>} />
         <InfoList items={evidenceActions.map((item) => ({
           title: `${item.sourceIssueId} · ${item.finding}`,
           detail: `${item.sourceCommentId ? `评论 ${item.sourceCommentId} · ` : ""}${item.sourceCommentExcerpt} 数据边界：${item.sourceReviewMeta.dataBoundary}`,
           source: item.sourceType,
+          tone: item.id === selectedReportActionId ? severityTone(item.severity) : undefined,
+          selected: item.id === selectedReportActionId,
+          tags: <><StatusChip tone={severityTone(item.severity)}>{v4TagLabels.severity[item.severity]}</StatusChip><StatusChip source={item.sourceType} /></>,
+          onSelect: () => focusReportAction(item.id, "action"),
         }))} />
       </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="purple">
+      <GlassCard className="v4-workspace-card v4-report-review-card" tone="purple">
         <PanelHeader eyebrow="Review Output" title="复盘输出" />
         <InfoList items={(reviewActions.length ? reviewActions.map((item) => ({ title: item.reviewResult, detail: `${item.finding} · ${item.nextAction}`, source: item.sourceType })) : project.timeline.slice(-3).map((item) => ({ title: item.title, detail: `${item.date} · ${item.detail}`, source: item.source })))} />
       </GlassCard>
-      <GlassCard className="v4-workspace-card" tone="slate">
+      <GlassCard className="v4-workspace-card v4-report-boundary-card" tone="slate">
         <PanelHeader eyebrow="Boundary" title="数据边界" />
         <InfoList items={project.analytics.qualityNotes.map((item) => ({ title: item.title, detail: item.detail, source: item.source }))} />
       </GlassCard>
@@ -2242,23 +2570,18 @@ function ReportWorkspace({ project, selectedSegment, onOpen, onActionOpen, onSeg
   );
 }
 
-function ReportCard({ item, onOpen }: { item: V4ReportItem; onOpen: (view: V4NavKey) => void }) {
+function ActionPairCard({ item, selected, onSelect, onActionOpen }: { item: V4ActionItem; selected?: boolean; onSelect: () => void; onActionOpen: (actionId?: string) => void }) {
   return (
-    <button type="button" className={cn("v4-report-card", `is-${item.kind}`, `v4-tone-${reportKindTone(item.kind)}`)} onClick={() => onOpen(resolveReportRoute(item.kind))} title={item.action}>
-      <span><strong>{item.title}</strong><small>{item.summary}</small></span>
-      <span className="v4-signal-tags"><OwnerRoleChip role={item.ownerRole} />{item.status ? <TagChip tag={getV4Tag("status", item.status)} /> : <StatusChip source={item.source} />}</span>
-    </button>
-  );
-}
-
-function ActionPairCard({ item, onActionOpen }: { item: V4ActionItem; onActionOpen: (actionId?: string) => void }) {
-  return (
-    <button type="button" className={cn("v4-action-pair", `v4-tone-${severityTone(item.severity)}`)} onClick={() => onActionOpen(item.id)} title={item.nextStep}>
+    <article className={cn("v4-action-pair", `v4-tone-${severityTone(item.severity)}`, selected && "is-selected")} onClick={onSelect} title={item.nextStep}>
       <span><strong>发现</strong><small>{item.finding}</small></span>
       <span><strong>判断</strong><small>{item.judgment}</small></span>
       <span><strong>行动</strong><small>{item.action}</small></span>
-      <span className="v4-action-card-foot"><OwnerRoleChip role={item.ownerRole} /><TagChip tag={getV4Tag("status", item.status)} /></span>
-    </button>
+      <span className="v4-action-card-foot">
+        <OwnerRoleChip role={item.ownerRole} />
+        <TagChip tag={getV4Tag("status", item.status)} />
+        <button type="button" className="v4-inline-action v4-ticket-link-button" onClick={(event) => { event.stopPropagation(); onActionOpen(item.id); }}>进入工单</button>
+      </span>
+    </article>
   );
 }
 function SettingsWorkspace({ project }: { project: V4ProjectConfig }) {
@@ -2271,24 +2594,26 @@ function SettingsWorkspace({ project }: { project: V4ProjectConfig }) {
           <InfoList items={section.items} />
         </GlassCard>
       ))}
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="purple">
-        <PanelHeader eyebrow="Tag Color Logic" title="标签颜色逻辑说明" />
-        <div className="v4-settings-tags">{v4LegendItems.map((item) => <StatusChip key={item.label} tone={item.tone} title={item.description}>{item.label}</StatusChip>)}</div>
-        <p className="v4-workspace-note">同一业务含义跨模块保持同一语义色：风险、团队、状态、动作、数据来源、项目阶段分别映射，不允许把“分析推导”当作问题类型或状态。</p>
-      </GlassCard>
-      <GlassCard className="v4-workspace-card v4-workspace-card-xl" tone="amber">
-        <PanelHeader eyebrow="Boundary" title="真实 / 推导 / Mock 边界" />
-        <p className="v4-workspace-note">{project.boundaryNote}</p>
-        <p className="v4-workspace-note">悟空真实样本来自 {v4WukongSampleProvenance.sourceName}：聚合统计 {v4WukongSampleProvenance.aggregateReviewCount.toLocaleString("zh-CN")} 条，可追溯明细 {v4WukongSampleProvenance.detailReviewCount.toLocaleString("zh-CN")} 条；分析推导用于方向性判断；Mock演示用于内部流程结构；未来接入需要连接项目管理、客服、媒体、KOL、构建、营销和数据 API。</p>
-      </GlassCard>
+      <div className="v4-workspace-footnote v4-data-assets-footnote" aria-label="数据资产方法注释">
+        <div>
+          <strong>标签颜色逻辑</strong>
+          <span>同一业务含义跨模块保持同一语义色；“分析推导”只作为数据来源，不作为问题类型或状态。</span>
+          <span className="v4-footnote-tags">{v4LegendItems.map((item) => <StatusChip key={item.label} tone={item.tone} title={item.description}>{item.label}</StatusChip>)}</span>
+        </div>
+        <div>
+          <strong>真实 / 推导 / Mock 边界</strong>
+          <span>{project.boundaryNote}</span>
+          <span>悟空真实样本来自 {v4WukongSampleProvenance.sourceName}：聚合统计 {v4WukongSampleProvenance.aggregateReviewCount.toLocaleString("zh-CN")} 条，可追溯明细 {v4WukongSampleProvenance.detailReviewCount.toLocaleString("zh-CN")} 条；分析推导用于方向性判断，Mock演示用于内部流程结构。</span>
+        </div>
+      </div>
     </div>
   );
 }
 
-function DistributionCard({ title, data, tone }: { title: string; data: V4DistributionPoint[]; tone: V4Tone }) {
+function DistributionCard({ title, data, tone, className }: { title: string; data: V4DistributionPoint[]; tone: V4Tone; className?: string }) {
   const max = Math.max(...data.map((item) => item.value), 1);
   return (
-    <GlassCard className="v4-workspace-card" tone={tone}>
+    <GlassCard className={cn("v4-workspace-card", className)} tone={tone}>
       <PanelHeader eyebrow="Distribution" title={title} chips={<StatusChip source={data[0]?.source ?? "mock"} />} />
       <div className="v4-distribution-bars">
         {data.length ? data.map((item) => (
@@ -2340,8 +2665,41 @@ function FeedbackRow({ item }: { item: V4FeedbackItem }) {
   );
 }
 
-function InfoList({ items, showSource = true }: { items: Array<{ title: string; detail: string; source: V4SourceType }>; showSource?: boolean }) {
-  return <div className="v4-workspace-list">{items.map((item, index) => <div key={`${item.title}-${index}`} className={cn("v4-info-row", `v4-tone-${v4SourceTone[item.source]}`)}><span><strong>{item.title}</strong><small>{item.detail}</small></span>{showSource ? <StatusChip source={item.source} /> : null}</div>)}</div>;
+type InfoListItem = {
+  title: string;
+  detail: string;
+  source: V4SourceType;
+  tone?: V4Tone;
+  tags?: ReactNode;
+  selected?: boolean;
+  onSelect?: () => void;
+};
+
+function InfoList({ items, showSource = true }: { items: InfoListItem[]; showSource?: boolean }) {
+  return (
+    <div className="v4-workspace-list">
+      {items.map((item, index) => {
+        const tags = item.tags ?? (showSource ? <StatusChip source={item.source} /> : null);
+        const content = (
+          <>
+            <span><strong>{item.title}</strong><small>{item.detail}</small></span>
+            {tags ? <span className="v4-signal-tags">{tags}</span> : null}
+          </>
+        );
+        const className = cn("v4-info-row", item.onSelect && "is-interactive", item.selected && "is-selected", `v4-tone-${item.tone ?? v4SourceTone[item.source]}`);
+        if (item.onSelect) {
+          return (
+            <button key={`${item.title}-${index}`} type="button" className={className} onClick={item.onSelect} title={item.detail}>
+              {content}
+            </button>
+          );
+        }
+        return (
+          <div key={`${item.title}-${index}`} className={className}>{content}</div>
+        );
+      })}
+    </div>
+  );
 }
 
 function FooterLegend({ project, updatedAt, onRefresh }: { project: V4ProjectConfig; updatedAt: string; onRefresh: () => void }) {
@@ -2590,15 +2948,6 @@ function severityTone(severity: V4Issue["severity"]): V4Tone {
 function priorityTone(priority: V4Issue["priority"]): V4Tone {
   if (priority === "high") return "red";
   if (priority === "medium") return "amber";
-  return "cyan";
-}
-
-function reportKindTone(kind: V4ReportItem["kind"]): V4Tone {
-  if (kind === "risk") return "red";
-  if (kind === "opportunity") return "gold";
-  if (kind === "action") return "amber";
-  if (kind === "review") return "purple";
-  if (kind === "boundary") return "slate";
   return "cyan";
 }
 
